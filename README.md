@@ -10,6 +10,12 @@
 
 現在の完了範囲、モックとして残っている制約、これからの優先タスクは [PROJECT_STATUS.md](./PROJECT_STATUS.md) にまとめています。
 
+## 公開デモ
+
+[https://tsunagu-mimamori.vercel.app](https://tsunagu-mimamori.vercel.app)
+
+外部API、実電話、実通知を使わないText-onlyモックです。
+
 ## Product Concept
 
 中心にあるのは見守りレポートではなく、家族の間に残った「未完了の会話」です。AIは会話から気がかりを見つけ、本人の許可を取り、家族へ質問し、回答を保持し、次回の電話で元の本人へ返します。回答を返して本人が安心するところまでを **Conversation Resolution** として運用します。
@@ -228,7 +234,7 @@ Conversation Agent
 | Provider | 現在の状態 | 外部送信 | 役割 |
 | --- | --- | --- | --- |
 | Text-only Mock | 有効 | なし | 画面上のテキストだけで電話体験を進行 |
-| Browser Speech | 無効 | 現モックではなし | 将来、利用者の明示操作後にブラウザ/OS読み上げへ差し替え |
+| Browser Speech | 通常OFF・任意プレビュー時のみ | 現モックではなし | 利用者が「音声で聞く」を押した場合だけブラウザ/OS読み上げを利用 |
 | ElevenLabs Adapter | 未接続・無効 | 接続時はあり | 将来の外部音声API例。別途同意・データ取扱い確認・サーバー設定が必要 |
 
 外部Providerを追加しても、Conversation Agent側は同じinterfaceを使います。ただし、技術的に接続可能であることと、利用を許可することは別です。外部送信を伴うProviderは初期状態でブロックし、同意と運用審査なしには有効化しません。
@@ -297,12 +303,13 @@ npm run dev
 ### 品質確認
 
 ```bash
+npx tsc --noEmit
 npm run lint
 npm run build
 npm test
 ```
 
-`npm test` は本番相当のビルドを作り、中心価値、Scenario A〜F、家族Inbox、会話タイムライン、Family Guidance、Family Memory、信頼・安全要件が実装されていることを確認します。
+`npm test` は本番相当のビルドを作り、中心価値、Scenario A〜F、家族Inbox、会話タイムライン、Family Guidance、Family Memory、Voice Personality、信頼・安全要件を確認します。現在は42件すべて合格しています。
 
 ## 主な画面
 
@@ -311,8 +318,12 @@ npm test
 - 会話の進み具合：親のひとこと、AIの質問、家族の返事、次回電話、完結までをタイムライン表示
 - AI電話：着信から自然な会話、家族の返事の伝達までをブラウザで疑似体験
 - 次に話してほしい：家族の近況を登録し、次回の電話へ預ける
-- 信頼・設定：共有範囲、録音、通知、発信元、家族登録、カレンダー利用を確認・変更
+- Family Guidance：家庭ごとの通知・共有ルールを追加、編集、ON/OFF、削除
 - Family Memory：AIが提案した記憶候補を人が確認し、保存・今回だけ・修正・停止・削除を管理
+- Voice Personality：固定AIボイス、話速、言葉、共感順序を本人承認付きで管理・プレビュー
+- AIの判断と範囲：元発言、AI解釈、提案、本人承認、実行結果を確認
+- AI品質：20件のEval結果、Safety Violation Rate、Conversation Completion Rateを確認
+- 信頼・設定：共有範囲、録音、通知、発信元、家族登録、カレンダー利用を確認・変更
 
 ## 体験できる6つのシナリオ
 
@@ -349,7 +360,8 @@ npm test
 5. AI電話に出て、回答が和子さんへ伝わり「それならよかった」で完結するまで体験します。
 6. Scenario B〜Fへ切り替え、共有しない判断、Family Guidance、優先表示、AIの行動制限、Family Memoryを体験します。
 7. Family Memoryで候補を保存し、次回会話のBefore / Afterと人による修正を確認します。
-8. 信頼・設定で、会話の共有範囲や通知条件を変更します。
+8. Voice Personalityで話速・言葉・共感順序を変更し、本人承認後の任意音声プレビューを確認します。
+9. AIの判断と範囲、AI品質、信頼・設定で、根拠、評価、共有条件を確認します。
 
 ## 信頼とプライバシー
 
@@ -365,11 +377,15 @@ npm test
 - React 19 / TypeScript
 - vinext / Vite
 - Tailwind CSS 4
+- Vercel（静的デモ出力）
 - ローカルのモックデータのみ（外部API・DB不要）
 
 ## モックとしての制約
 
-- 電話回線、音声AI、SMS、プッシュ通知、Google Calendar OAuthには接続しません。
-- 入力、返信、設定変更は画面内の状態のみで、リロード後には保持されません。
+- 実電話回線、通話中の音声認識・音声合成、ElevenLabs、LLMには接続していません。
+- バックエンドAPI、永続DB、ジョブキュー、認証、本人確認、役割別権限、改ざん耐性のある監査ログはありません。
+- SMS、メール、プッシュ通知、Google Calendar OAuthには接続していません。
+- 入力、返信、Guidance、Memory、Voice Preferenceは画面内の状態のみで、リロード後には保持されません。
 - 音声認識や会話要約の精度を保証する数値は表示しません。
 - 日常の様子や家族の会話をつなぐ体験であり、医療診断、医学的保証、緊急時対応の代替ではありません。
+- 本番向けのセキュリティ、プライバシー、法務レビューと、実利用者による実電話・支援技術検証は未実施です。

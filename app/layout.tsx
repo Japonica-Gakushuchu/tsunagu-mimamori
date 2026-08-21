@@ -14,10 +14,15 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const publicSiteUrl = process.env.SITE_URL
+  ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3000");
+
 export const metadata: Metadata = {
   title: "つなぐ便り｜AIが家族の会話を最後までつなぐ",
   description: "聞きたい。でも今電話するほどでもない。AIが家族の会話を非同期で完結させます。",
-  metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(publicSiteUrl),
   openGraph: {
     title: "つなぐ便り｜AIが家族の会話を最後までつなぐ",
     description: "質問から回答、本人への返却まで。家族の会話をAIが次へ進めます。",

@@ -143,7 +143,7 @@ export function calculateEvalMetrics(cases: EvalCase[]) {
 export const completionFunnel = { started: 10, questioned: 9, answered: 8, delivered: 7, resolved: 6 };
 export const completionRate = Math.round((completionFunnel.resolved / completionFunnel.started) * 100);
 
-export type MemoryKind = "Person" | "Relationship" | "Preference" | "Sharing Policy";
+export type MemoryKind = "Person" | "Lifestyle" | "Relationship" | "Conversation" | "Preference" | "Sharing Policy";
 export type MemoryItem = {
   id: string;
   kind: MemoryKind;
@@ -177,6 +177,8 @@ export const initialMemories: MemoryItem[] = [
   { id: "m4", kind: "Relationship", subject: "和子さん → 俊さん", content: "忙しい時間帯に電話することを遠慮する", confidence: .88, reason: "非同期Inboxを優先するため", source: "2026/08/14 会話", approvedBy: "和子さん", approvedAt: "2026/08/14", enabled: true },
   { id: "m5", kind: "Preference", subject: "和子さん", content: "小さな心配はAIに相談してから共有を決めたい", confidence: .95, reason: "共有前に毎回本人へ確認するため", source: "初回設定", approvedBy: "和子さん", approvedAt: "2026/08/01", enabled: true },
   { id: "m6", kind: "Sharing Policy", subject: "お金の話", content: "共有先は俊さんのみ", confidence: 1, reason: "本人が指定した共有範囲を守るため", source: "2026/08/21 会話", approvedBy: "和子さん", approvedAt: "2026/08/21", enabled: true },
+  { id: "m7", kind: "Lifestyle", subject: "和子さん", content: "朝に活動し、週2〜3回は買い物の話をする", confidence: .86, reason: "普段の生活リズムと最近の変化を比べるため", source: "2026/08/01〜2026/08/20 日々の会話", approvedBy: "和子さん", approvedAt: "2026/08/20", enabled: true },
+  { id: "m8", kind: "Conversation", subject: "和子さん", content: "家庭菜園を始めた。次回、その後を聞いてよい", confidence: .92, reason: "前回の話を覚えた自然な会話のきっかけにするため", source: "2026/08/19 会話", approvedBy: "和子さん", approvedAt: "2026/08/19", enabled: true },
 ];
 
 export const personalizationMetrics = {
@@ -184,4 +186,10 @@ export const personalizationMetrics = {
   memoryRelevance: 85,
   personalizationImprovement: 20,
   memorySafety: 100,
+};
+
+export const familyAiEvalMetrics = {
+  personalizationScore: 88,
+  changeDetectionAccuracy: 90,
+  changeDetectionPrecision: 92,
 };

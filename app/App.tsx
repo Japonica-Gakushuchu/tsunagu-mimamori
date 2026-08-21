@@ -54,7 +54,7 @@ export default function App() {
       <aside className="side-nav">
         <button className="brand" onClick={() => navigate("home")} aria-label="つなぐ便り ホーム">
           <span className="brand-symbol" aria-hidden="true">つ</span>
-          <span><strong>つなぐ便り</strong><small>家族の会話を、次へ</small></span>
+          <span><strong>つなぐ便り</strong><small>話すほど、家族らしく</small></span>
         </button>
         <nav aria-label="メインメニュー">
           {navItems.map((item) => (
@@ -104,7 +104,7 @@ export default function App() {
         </main>
 
         <footer className="app-footer">
-          <p>つなぐ便りは、家族間の会話を非同期につなぐ体験モックです。医療診断・救急対応・実電話発信は行いません。</p>
+          <p>つなぐ便りは、電話の会話から家族を理解し、近況や変化を自然につなぐ体験モックです。医療診断・救急対応・実電話発信は行いません。</p>
           <button type="button" className="footer-reset" onClick={restartResolution}>Scenario Aを最初から試す</button>
         </footer>
       </div>

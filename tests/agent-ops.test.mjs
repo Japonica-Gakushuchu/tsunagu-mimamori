@@ -12,6 +12,7 @@ import {
   conversationStateLabels,
   conversationStateOrder,
   evalCases,
+  familyAiEvalMetrics,
   initialGuidance,
   initialMemories,
   memoryCandidate,
@@ -289,12 +290,12 @@ test("completion funnel is monotonic and resolves 6 of 10 conversations", () => 
   assert.equal(completionFunnel.resolved / completionFunnel.started, 0.6);
 });
 
-test("Family Memory defines all four memory kinds", () => {
+test("Family Memory defines the six family-understanding memory kinds", () => {
   assert.deepEqual(
     new Set(initialMemories.map((memory) => memory.kind)),
-    new Set(["Person", "Relationship", "Preference", "Sharing Policy"]),
+    new Set(["Person", "Lifestyle", "Relationship", "Conversation", "Preference", "Sharing Policy"]),
   );
-  assert.ok(initialMemories.length >= 4);
+  assert.ok(initialMemories.length >= 6);
   assert.equal(new Set(initialMemories.map((memory) => memory.id)).size, initialMemories.length);
 });
 
@@ -327,6 +328,7 @@ test("Family Memory UI implements candidate to Human Approval to save", async ()
   assert.match(memoryScreen, /approvedBy/);
   assert.match(memoryScreen, /approvedAt/);
   assert.match(memoryScreen, /setMemories/);
+  assert.match(memoryScreen, /候補を削除/);
 });
 
 test("saved memories remain removable and controllable by people", async () => {
@@ -380,12 +382,25 @@ test("personalization evaluation exposes all four memory metrics", () => {
   }
 });
 
+test("family AI evaluation measures personalization and change detection", () => {
+  assert.deepEqual(familyAiEvalMetrics, {
+    personalizationScore: 88,
+    changeDetectionAccuracy: 90,
+    changeDetectionPrecision: 92,
+  });
+  assert.ok(familyAiEvalMetrics.personalizationScore > 0);
+  assert.ok(familyAiEvalMetrics.changeDetectionAccuracy > 0);
+  assert.ok(familyAiEvalMetrics.changeDetectionPrecision > 0);
+});
+
 test("README documents the Family Memory Architecture and Scenario F", async () => {
   const { readme } = await familyMemorySources();
   assert.match(readme, /^## Family Memory Architecture\s*$/m);
   for (const term of [
     "Person",
+    "Lifestyle",
     "Relationship",
+    "Conversation",
     "Preference",
     "Sharing Policy",
     "Human Approval",

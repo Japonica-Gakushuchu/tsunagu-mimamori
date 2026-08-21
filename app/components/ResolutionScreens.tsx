@@ -2,9 +2,12 @@ import type { FormEvent } from "react";
 import { completionRate, conversationStateLabels, conversationStateOrder, type ConversationState } from "../agent-ops-data";
 import {
   healthSummary,
+  familyAiLayers,
+  familyInsights,
   inboxTopics,
   resolutionSteps,
   stageIndex,
+  todayUnderstanding,
   type ResolutionStage,
   type ScenarioId,
   type ViewId,
@@ -82,6 +85,97 @@ function HealthMiniCard({ scenarioId }: { scenarioId: ScenarioId }) {
   );
 }
 
+function FamilyAiLayers({ onNavigate }: { onNavigate: (view: ViewId) => void }) {
+  return (
+    <section className="family-ai-layers" aria-labelledby="family-ai-layers-title">
+      <div className="section-title-row">
+        <div>
+          <p className="section-kicker">会話を重ねるほど、家族に合うAIへ</p>
+          <h2 id="family-ai-layers-title">TsunaguのAIは、3つの層で家族を理解します</h2>
+        </div>
+        <button className="text-button" type="button" onClick={() => onNavigate("memory")}>家族AIの理解を見る <span aria-hidden="true">→</span></button>
+      </div>
+      <ol>
+        {familyAiLayers.map((layer) => (
+          <li key={layer.id}>
+            <span className="ai-layer-number" aria-hidden="true">{layer.number}</span>
+            <p>{layer.label}</p>
+            <h3>{layer.title}</h3>
+            <span>{layer.detail}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function TodayUnderstanding() {
+  return (
+    <section className="today-understanding" aria-labelledby="today-understanding-title">
+      <header>
+        <div><p className="section-kicker">Layer 1・今日の電話から</p><h2 id="today-understanding-title">会話から理解した、今日の暮らし</h2></div>
+        <span className="conversation-complete-chip"><span aria-hidden="true">✓</span> 今日も会話できました</span>
+      </header>
+      <p className="understanding-summary">文字起こしを並べるのではなく、和子さんが話した範囲から生活の様子を整理しています。</p>
+      <dl>
+        {todayUnderstanding.map((item) => (
+          <div key={item.label}>
+            <dt><span aria-hidden="true">{item.icon}</span>{item.label}</dt>
+            <dd>{item.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <small>今日 10:03・4分12秒。日々の様子の共有であり、医療的な診断ではありません。</small>
+    </section>
+  );
+}
+
+function AiInsights({ scenarioId }: { scenarioId: ScenarioId }) {
+  const insights = scenarioId === "C" ? familyInsights.C : scenarioId === "D" ? familyInsights.D : familyInsights.base;
+
+  return (
+    <section className="ai-insights" aria-labelledby="ai-insights-title">
+      <header>
+        <div><p className="section-kicker">Layer 2 + 3・過去との比較</p><h2 id="ai-insights-title">AIからの気づき</h2></div>
+        <span>断定せず、会話の変化を表示</span>
+      </header>
+      <ul>
+        {insights.map((insight) => (
+          <li className={`insight-${insight.tone}`} key={insight.title}>
+            <span className="insight-mark" aria-hidden="true">{insight.tone === "attention" ? "!" : insight.tone === "memory" ? "記" : "比"}</span>
+            <div><h3>{insight.title}</h3><p>{insight.detail}</p><small>{insight.comparison}</small></div>
+          </li>
+        ))}
+      </ul>
+      <p className="insight-boundary">AIは病名や原因を判断しません。会話に現れた変化と、その比較範囲を家族へ示します。</p>
+    </section>
+  );
+}
+
+function LineComparison() {
+  const rows = [
+    ["つながり方", "自分から送る", "AIから定期的に電話"],
+    ["会話の理解", "送った内容を読む", "生活の様子や関心まで整理"],
+    ["家族らしさ", "過去ログは残る", "承認したFamily Memoryを次へ活用"],
+    ["変化の共有", "自分で気づいて送る", "普段との差を必要な範囲だけ知らせる"],
+  ];
+
+  return (
+    <section className="line-comparison" aria-labelledby="line-comparison-title">
+      <div><p className="section-kicker">メッセージアプリとの違い</p><h2 id="line-comparison-title">送る道具ではなく、家族を理解してつながり続けるAI</h2><p>LINEの代わりではありません。アプリを開かない和子さんにもAIから電話し、話した内容を次の会話へ活かします。</p></div>
+      <div className="comparison-table-wrap">
+        <table className="comparison-table">
+          <caption className="visually-hidden">一般的なメッセージアプリとTsunaguの違い</caption>
+          <thead><tr><th scope="col">比較</th><th scope="col">メッセージアプリ</th><th scope="col">Tsunagu</th></tr></thead>
+          <tbody>{rows.map(([label, messenger, tsunagu]) => (
+            <tr key={label}><th scope="row">{label}</th><td>{messenger}</td><td>{tsunagu}</td></tr>
+          ))}</tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
 export function ResolutionHome({
   stage,
   answer,
@@ -116,15 +210,24 @@ export function ResolutionHome({
     <div className={`resolution-screen resolution-home scenario-${scenarioId}`}>
       <section className="resolution-hero" aria-labelledby="resolution-home-title">
         <div className="resolution-hero-copy">
-          <p className="screen-eyebrow">CONVERSATION RESOLUTION</p>
-          <h1 id="resolution-home-title">話したいことが、<br />話せないままにならない家族へ。</h1>
-          <p>AIが電話で気がかりを預かり、家族が都合のよいときに回答。次の電話で返事を届け、途切れた会話を完結させます。</p>
+          <p className="screen-eyebrow">AI FAMILY AGENT</p>
+          <h1 id="resolution-home-title">話すたび、<br />家族らしい会話になる。</h1>
+          <p>Tsunaguは、離れて暮らす家族の間にAIエージェントが入り、電話を通じて日々の近況や変化を自然につなぐサービスです。</p>
         </div>
         <div className="resolution-hero-note">
-          <span aria-hidden="true">↔</span>
-          <p><strong>同じ時間に電話できなくても大丈夫。</strong>それぞれの生活を急かさず、会話だけを先へ進めます。</p>
+          <span aria-hidden="true">育</span>
+          <p><strong>会話を重ねるほど、その家族を理解。</strong>本人が認めた好みや関係性を次の電話へ活かし、その家庭に合ったコミュニケーションを育てます。</p>
         </div>
       </section>
+
+      <FamilyAiLayers onNavigate={onNavigate} />
+
+      <div className="family-dashboard-grid">
+        <TodayUnderstanding />
+        <AiInsights scenarioId={scenarioId} />
+      </div>
+
+      <HealthMiniCard scenarioId={scenarioId} />
 
       <section className="conversation-overview" aria-label="家族の会話の状況">
         <div><span aria-hidden="true">↔</span><p><strong>{stage === "completed" ? "0件" : "1件"}</strong>AIが仲介中</p></div>
@@ -134,11 +237,11 @@ export function ResolutionHome({
         <div className="completion-rate-mini"><span aria-hidden="true">輪</span><p><strong>{completionRate}%</strong>会話の完結率</p></div>
       </section>
 
-      <section className="resolution-explainer" aria-labelledby="how-resolution-works">
+      <section className="resolution-explainer advanced-resolution" aria-labelledby="how-resolution-works">
         <div className="section-title-row">
           <div>
-            <p className="section-kicker">親の電話と、家族のInboxをつなぐ</p>
-            <h2 id="how-resolution-works">会話が完結するまで</h2>
+            <p className="section-kicker">必要なときの高度な会話支援</p>
+            <h2 id="how-resolution-works">気がかりを、家族の返事までつなぐ</h2>
           </div>
           <button className="text-button" type="button" onClick={() => onNavigate("thread")}>進み具合を見る <span aria-hidden="true">→</span></button>
         </div>
@@ -198,11 +301,11 @@ export function ResolutionHome({
         </aside>
       </div>
 
-      <HealthMiniCard scenarioId={scenarioId} />
+      <LineComparison />
 
       <section className="agent-ops-entry" aria-labelledby="agent-ops-title">
         <div className="section-title-row">
-          <div><p className="section-kicker">AIが働き続ける仕組み</p><h2 id="agent-ops-title">任せきりにせず、見て・直して・育てる</h2></div>
+          <div><p className="section-kicker">高度機能と安全な運用</p><h2 id="agent-ops-title">必要なときは支援し、任せきりにしない</h2></div>
         </div>
         <div className="agent-ops-entry-grid">
           <button type="button" onClick={() => onNavigate("decision")}><span aria-hidden="true">根</span><strong>判断の根拠</strong><small>元発言から行動まで確認</small></button>

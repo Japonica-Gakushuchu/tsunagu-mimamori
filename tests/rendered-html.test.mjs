@@ -38,6 +38,22 @@ test("server-renders the conversation-bridging product", async () => {
   assert.match(html, /山田 和子/);
 });
 
+test("makes the growing family AI value visible in the first dashboard", async () => {
+  const response = await render();
+  const html = await response.text();
+
+  assert.match(html, /話すたび、[\s\S]{0,80}家族らしい会話になる/);
+  for (const layer of ["Conversation Understanding", "Information Organization", "Family Memory"]) {
+    assert.match(html, new RegExp(layer), `missing family AI layer: ${layer}`);
+  }
+  for (const signal of ["体調", "食事", "睡眠", "気分", "外出", "最近の出来事", "家族への関心", "気になる変化"]) {
+    assert.match(html, new RegExp(signal), `missing understood signal: ${signal}`);
+  }
+  assert.match(html, /AIからの気づき/);
+  assert.match(html, /過去4週[\s\S]{0,80}今週/);
+  assert.match(html, /メッセージアプリとの違い/);
+});
+
 test("exposes the conversation loop and AI operations surfaces", async () => {
   const response = await render();
   const html = await response.text();

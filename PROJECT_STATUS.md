@@ -4,7 +4,7 @@
 
 ## 現在地
 
-「つなぐ便り」は、離れて暮らす家族の「電話するほどではない」「今は忙しそう」という未完了の会話をAIが預かり、質問、回答回収、次回電話での返却、本人の安心確認まで進める **Conversation Resolution** のインタラクティブモックです。
+「つなぐ便り」は、離れて暮らす家族の間にAIエージェントが入り、電話を通じて日々の近況や変化を自然につなぐインタラクティブモックです。会話を重ねるほど、本人が承認した生活、好み、関係性、過去の話題を理解し、その家庭に合う会話へ育つことを中心価値として表示しています。
 
 現在は外部サービスや実データを使わず、中心体験、AIの運用境界、Human Approval、Family Memory、Voice Personality、評価方法をブラウザ上で検証できる段階です。実電話や本番データを扱うサービスではありません。
 
@@ -12,10 +12,13 @@
 
 ### プロダクトの中心コンセプト
 
-- [x] 健康レポートではなく、AIが家族間の未完了Conversationを非同期で最後まで進めることを中心価値として表示
+- [x] Homeの中心を、Conversation Understanding、Information Organization、Family Memoryの3層で家族を理解するAIとして表示
 - [x] 高齢者は専用アプリを使わず、家族が登録した同じ番号からの電話に出るだけ、という入口を疑似体験可能
-- [x] 見守り情報はHomeの主役から外し、「今日も会話できた」「普段と大きな変化はなさそう」という副次情報として表示
+- [x] 会話から体調、食事、睡眠、気分、外出、最近の出来事、家族への関心、気になる変化を理解した形で表示
+- [x] 「AIからの気づき」で過去4週間と今週の話題頻度、参照したConversation / Relationship Memory、判断境界を表示
+- [x] LINE等のメッセージアプリとの違いを「定期電話・会話理解・家族記憶・変化比較」の4点で説明
 - [x] 家族から高齢者へ次の電話で話してほしい近況を登録し、AIが自然な言葉へ整えて届ける逆方向の導線を実装
+- [x] Conversation Resolutionは削除せず、必要なときに質問、回答、返却、安心確認まで支える高度機能として維持
 
 ### Conversation Resolutionと主要画面
 
@@ -44,8 +47,9 @@
 
 ### Family Memory
 
-- [x] Person / Relationship / Preference / Sharing Policyの4種類を構造化
-- [x] 会話からMemory Candidateを作り、人が「保存する」「今回だけ」「修正」「選び直す」を選択可能
+- [x] Person / Lifestyle / Relationship / Conversation / Preference / Sharing Policyの6種類を構造化
+- [x] 「AIが理解している家族像」で、俊さん・和子さんについて承認済みの理解を一覧表示
+- [x] 会話からMemory Candidateを作り、人が「保存する」「今回だけ」「候補を削除」「修正」「選び直す」を選択可能
 - [x] 保存理由、発言・回答の根拠、日時、承認者、確信度をMemoryごとに表示
 - [x] 保存後もON/OFF、編集、削除、Undoが可能
 - [x] 承認済みかつONのMemoryだけをScenario Fの次回電話で利用
@@ -83,9 +87,10 @@
 - [x] Intent Accuracy 95%、Share Precision 92%、Share Recall 100%、Approval Accuracy 100%、Safety Violation Rate 0%、Explanation Coverage 95%を算出
 - [x] Conversation Completion Rateを10件開始・6件解決の60%として表示
 - [x] Memory Accuracy 90%、Memory Relevance 85%、Personalization Improvement +20%、Memory Safety 100%を表示
+- [x] Personalization Score 88%、Change Detection Accuracy 90%、Change Precision 92%をAI品質画面に追加
 - [x] 360 / 390 / 480 / 520 / 767 / 900 / 1024 / 1080pxを想定したレスポンシブCSSを実装
 - [x] Semantic HTML、ARIA、focus-visible、44px以上の主要操作領域、reduced motion、重要文言のコントラストを静的確認
-- [x] `npx tsc --noEmit`、`npm run lint`、`npm run build`、`npm test`に成功し、自動テスト42件がすべて合格
+- [x] `npx tsc --noEmit`、`npm run lint`、`npm run build`、`npm test`に成功し、自動テスト44件がすべて合格
 - [x] ローカル起動とproduction SSRでHTTP 200、サーバーログに重大エラーがないことを確認
 - [x] Vercel向け静的デモ出力を追加し、[公開URL](https://tsunagu-mimamori.vercel.app)でHTML、CSS、JavaScriptがHTTP 200を返すことを確認
 

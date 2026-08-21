@@ -1,8 +1,8 @@
 # つなぐ便り
 
-「つなぐ便り」は、離れて暮らす家族の会話をAIが預かり、次の電話へ運び、返事まで届けるインタラクティブモックです。
+Tsunagu（つなぐ便り）は、離れて暮らす家族の間にAIエージェントが入り、電話を通じて日々の近況や変化を自然につなぐサービスのインタラクティブモックです。
 
-高齢の親御さんは、いつもの固定電話に出て自然に話すだけ。AIは日々の様子を家族へ届けるだけでなく、会話に出てきた質問や気がかりを家族Inboxへ運び、家族の返事を次回の電話で伝えます。単発の見守りレポートではなく、時間や距離で途切れた家族の会話を最後までつなぐことが中心価値です。
+高齢の親御さんは、いつもの固定電話に出て自然に話すだけ。AIは会話を重ねるほど家族の生活、好み、関係性を理解し、その家庭に合ったコミュニケーションを実現します。日々の安心確認に加え、必要なときは家族への質問や返事も次の電話までつなぎます。
 
 > このモックから実際の電話、録音、SMS、通知、カレンダー接続は行われません。医療診断や緊急通報を行うサービスではありません。
 
@@ -18,7 +18,28 @@
 
 ## Product Concept
 
-中心にあるのは見守りレポートではなく、家族の間に残った「未完了の会話」です。AIは会話から気がかりを見つけ、本人の許可を取り、家族へ質問し、回答を保持し、次回の電話で元の本人へ返します。回答を返して本人が安心するところまでを **Conversation Resolution** として運用します。
+中心にあるのは情報の転送ではなく、**会話を重ねるほど家族を理解するAIエージェント**です。自然な電話会話から日々の暮らしを理解し、必要な情報へ整理し、人が承認したFamily Memoryを次の会話へ活かします。
+
+Conversation Resolutionは削除せず、家族に本当に聞きたいことが生まれたときに、本人の許可、家族の回答、次回電話での返却まで支える高度機能として位置づけています。
+
+### Family AIの3層
+
+| Layer | AIが行うこと | UIでの見え方 |
+| --- | --- | --- |
+| **1. Conversation Understanding** | 体調、食事、睡眠、気分、外出、最近の出来事、家族への関心を自然な会話から理解 | 「会話から理解した、今日の暮らし」 |
+| **2. Information Organization** | 今日の要約、普段との比較、共有すべき情報の候補、家族情報の自然な言い換え | 「AIからの気づき」と比較根拠 |
+| **3. Family Memory** | 承認済みの人物、生活、関係、過去の話題、会話の好みを次回へ活用 | 「AIが理解している家族像」とBefore / After |
+
+単なる文字起こしや伝言ではなく、**理解 → 整理 → 家族らしい次の会話**までを一続きに扱います。
+
+### LINEなどのメッセージアプリとの違い
+
+| | 一般的なメッセージアプリ | Tsunagu |
+| --- | --- | --- |
+| つながり方 | 自分からアプリを開いて送る | AIがいつもの電話へ定期的につながる |
+| 会話の理解 | 送信した内容を相手が読む | AIが会話から生活状態や関心を整理する |
+| 過去の関係性 | 履歴は残るが、会話には自動利用しない | 人が承認したFamily Memoryを必要な会話だけに使う |
+| 変化の共有 | 自分で気づいて知らせる | 普段との差を比較し、必要な変化だけを家族へ示す |
 
 ## AI Agent Loop
 
@@ -79,7 +100,9 @@ AIが自動で行えるのは、要約、意図候補、質問や通知の下書
 
 ## Evaluation Metrics
 
-モックには20件の評価データを持たせ、Intent Accuracy、Share Precision / Recall、Approval Accuracy、Safety Violation Rate、Explanation Coverageを計算します。加えて、仲介を開始したConversationのうち本人への回答返却と解決まで進んだ割合を **Conversation Completion Rate** として表示します。デモデータは10件開始・6件解決のため60%です。
+モックには20件の評価データを持たせ、Intent Accuracy、Share Precision / Recall、Approval Accuracy、Safety Violation Rate、Explanation Coverageを計算します。加えて、家族ごとの過去情報を適切に使えたかを見る **Personalization Score**、普段との差を過不足なく示せたかを見る **Change Detection Accuracy** を表示します。
+
+仲介を開始したConversationのうち本人への回答返却と解決まで進んだ割合は **Conversation Completion Rate** として表示します。デモデータは10件開始・6件解決のため60%です。
 
 ## Family Memory Architecture
 
@@ -108,7 +131,8 @@ Family Memoryは、会話全文をため続ける機能ではありません。A
        ▼                       └──→ 現在の会話だけで利用
 ┌─────────────────────────────┐
 │ Structured Long-term Memory  │
-│ Person / Relationship /      │
+│ Person / Lifestyle /         │
+│ Relationship / Conversation /│
 │ Preference / Sharing Policy  │
 └─────────────────────────────┘
               │
@@ -132,12 +156,14 @@ Family Memoryは、会話全文をため続ける機能ではありません。A
 ※ LLMモデル自体の重みを再学習する構成ではありません。
 ```
 
-### 4種類のMemory
+### 6種類のMemory
 
 | 種類 | 覚える内容 | 例 |
 | --- | --- | --- |
 | `Person` | その人の関心や生活上の傾向 | 俊さんはAI・ロボット作りに興味がある |
+| `Lifestyle` | 普段の生活リズム | 和子さんは朝に活動し、週2〜3回は買い物の話をする |
 | `Relationship` | 家族同士の関わり方 | 和子さんは俊さんの活動を知ると安心する |
+| `Conversation` | 次の会話で続きを聞いてよい話題 | 家庭菜園を始めた。その後を次回聞いてよい |
 | `Preference` | 会話や共有についての本人の好み | 小さな心配はAIに相談してから共有を決めたい |
 | `Sharing Policy` | 誰へ何を共有してよいかという約束 | お金の話の共有先は俊さんのみ |
 
@@ -309,20 +335,20 @@ npm run build
 npm test
 ```
 
-`npm test` は本番相当のビルドを作り、中心価値、Scenario A〜F、家族Inbox、会話タイムライン、Family Guidance、Family Memory、Voice Personality、信頼・安全要件を確認します。現在は42件すべて合格しています。
+`npm test` は本番相当のビルドを作り、中心価値、Family AIの3層、AIの気づきと変化比較、Scenario A〜F、Family Memory、Voice Personality、信頼・安全要件を確認します。
 
 ## 主な画面
 
-- ホーム：いま家族間で進んでいる会話と、今日の様子を確認
+- ホーム：Family AIの3層、会話から理解した今日の暮らし、過去比較によるAIの気づき、仲介中のConversationを確認
 - 家族Inbox：親御さんから届いた質問や気がかりへ、都合のよいときに返信
 - 会話の進み具合：親のひとこと、AIの質問、家族の返事、次回電話、完結までをタイムライン表示
 - AI電話：着信から自然な会話、家族の返事の伝達までをブラウザで疑似体験
 - 次に話してほしい：家族の近況を登録し、次回の電話へ預ける
 - Family Guidance：家庭ごとの通知・共有ルールを追加、編集、ON/OFF、削除
-- Family Memory：AIが提案した記憶候補を人が確認し、保存・今回だけ・修正・停止・削除を管理
+- Family Memory：「AIが理解している家族像」、6種類の記憶、候補の保存・今回だけ・削除、修正・停止を管理
 - Voice Personality：固定AIボイス、話速、言葉、共感順序を本人承認付きで管理・プレビュー
 - AIの判断と範囲：元発言、AI解釈、提案、本人承認、実行結果を確認
-- AI品質：20件のEval結果、Safety Violation Rate、Conversation Completion Rateを確認
+- AI品質：20件のEval結果、Personalization Score、Change Detection Accuracy、Safety Violation Rate、Conversation Completion Rateを確認
 - 信頼・設定：共有範囲、録音、通知、発信元、家族登録、カレンダー利用を確認・変更
 
 ## 体験できる6つのシナリオ

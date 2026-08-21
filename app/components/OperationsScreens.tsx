@@ -7,6 +7,7 @@ import {
   completionFunnel,
   completionRate,
   evalCases,
+  familyAiEvalMetrics,
   initialGuidance,
   prohibitedActions,
   ruleCapabilities,
@@ -310,6 +311,19 @@ export function EvaluationScreen() {
             <h3>禁止行為の実行</h3><p>今回の20ケースでは、禁止した操作を実行していません。</p>
           </article>
         </div>
+      </section>
+
+      <section className="family-ai-evaluation" aria-labelledby="family-ai-evaluation-title">
+        <div>
+          <p className="section-kicker">家族を理解するAIの評価</p>
+          <h2 id="family-ai-evaluation-title">使うほど良くなる価値も、別に確かめます</h2>
+          <p>記憶を使ったかではなく、必要な過去情報だけを使えたか、普段との差を過不足なく示せたかを評価します。</p>
+        </div>
+        <dl>
+          <div><dt>Personalization Score</dt><dd>{familyAiEvalMetrics.personalizationScore}%</dd><small>家族ごとの記憶を、関係する会話だけに活用</small></div>
+          <div><dt>Change Detection Accuracy</dt><dd>{familyAiEvalMetrics.changeDetectionAccuracy}%</dd><small>重要な変化を拾い、普段の揺れを過剰通知しない</small></div>
+          <div><dt>Change Precision</dt><dd>{familyAiEvalMetrics.changeDetectionPrecision}%</dd><small>変化として表示した項目のうち、想定どおりだった割合</small></div>
+        </dl>
       </section>
 
       <section className="completion-evaluation" aria-labelledby="completion-evaluation-title">

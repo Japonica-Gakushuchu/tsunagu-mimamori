@@ -9,7 +9,7 @@ import {
   type MemoryKind,
 } from "../agent-ops-data";
 
-type CandidateDecision = "pending" | "saved" | "once";
+type CandidateDecision = "pending" | "saved" | "once" | "discarded";
 
 type FamilyMemoryScreenProps = {
   memoryApproved?: boolean;
@@ -19,7 +19,9 @@ type FamilyMemoryScreenProps = {
 
 const kindDescriptions: Record<MemoryKind, string> = {
   Person: "その人について",
+  Lifestyle: "暮らしのリズム",
   Relationship: "家族の関係性",
+  Conversation: "次に続ける話題",
   Preference: "会話の好み",
   "Sharing Policy": "共有の約束",
 };
@@ -70,6 +72,13 @@ export function FamilyMemoryScreen({
     setCandidateDecision("pending");
     onMemoryApprovalChange?.(false);
     setAnnouncement("記憶候補をもう一度選べる状態に戻しました");
+  }
+
+  function discardCandidate() {
+    setMemories((current) => current.filter((item) => item.id !== "memory-robot-interest"));
+    setCandidateDecision("discarded");
+    onMemoryApprovalChange?.(false);
+    setAnnouncement("記憶候補を削除しました。今後の会話には利用しません");
   }
 
   function toggleMemory(id: string) {
@@ -160,12 +169,38 @@ export function FamilyMemoryScreen({
         </div>
       </header>
 
+      <section className="family-portrait" aria-labelledby="family-portrait-title">
+        <div className="section-title-row">
+          <div><p className="section-kicker">AIが理解している家族像</p><h2 id="family-portrait-title">あなたの家族AIは、こんなことを理解しています</h2></div>
+          <span>人が承認した内容だけ</span>
+        </div>
+        <div className="family-portrait-grid">
+          <article>
+            <header><span aria-hidden="true">俊</span><div><h3>俊さんについて</h3><small>Person・Lifestyle</small></div></header>
+            <ul>
+              <li>平日の昼は学校や活動で忙しい時期がある</li>
+              <li>短い返信なら対応しやすい</li>
+              {candidateDecision === "saved" ? <li>AI・ロボットの話題が好き</li> : null}
+            </ul>
+          </article>
+          <article>
+            <header><span aria-hidden="true">和</span><div><h3>和子さんについて</h3><small>Relationship・Conversation・Voice</small></div></header>
+            <ul>
+              <li>家族の近況を知ると安心する</li>
+              <li>朝に活動し、週2〜3回は買い物の話をする</li>
+              <li>ゆっくりした言葉と、共感を先に返す会話を好む</li>
+            </ul>
+          </article>
+        </div>
+        <p className="family-portrait-note">会話全文を家族像にするのではなく、Person・Lifestyle・Relationship・Conversation Memoryとして短く整理し、保存前に本人または家族へ確認します。</p>
+      </section>
+
       <section className={`memory-candidate candidate-${candidateDecision}`} aria-labelledby="memory-candidate-title">
         <div className="candidate-heading">
           <span className="candidate-spark" aria-hidden="true">候</span>
           <div><p className="section-kicker">会話から見つけた候補</p><h2 id="memory-candidate-title">次回のために覚えておきますか？</h2></div>
           <span className="human-check-badge">
-            {candidateDecision === "saved" ? "保存を承認済み" : candidateDecision === "once" ? "今回だけを選択" : "人の確認待ち"}
+            {candidateDecision === "saved" ? "保存を承認済み" : candidateDecision === "once" ? "今回だけを選択" : candidateDecision === "discarded" ? "候補を削除済み" : "人の確認待ち"}
           </span>
         </div>
         <blockquote>「ロボットの部品や本に使っているよ」</blockquote>
@@ -179,14 +214,15 @@ export function FamilyMemoryScreen({
           <div className="candidate-actions">
             <button className="button primary-button" type="button" onClick={saveCandidate}>保存する</button>
             <button className="button quiet-button" type="button" onClick={useOnce}>今回だけ</button>
-            <p>どちらを選んでも、この判断をモデルの再学習には使いません。</p>
+            <button className="button quiet-button danger-text-button" type="button" onClick={discardCandidate}>候補を削除</button>
+            <p>どの選択もモデルの再学習には使いません。保存した内容も後から停止・修正・削除できます。</p>
           </div>
         ) : (
           <div className="candidate-decision" role="status">
-            <span aria-hidden="true">{candidateDecision === "saved" ? "✓" : "1"}</span>
+            <span aria-hidden="true">{candidateDecision === "saved" ? "✓" : candidateDecision === "discarded" ? "×" : "1"}</span>
             <div>
-              <strong>{candidateDecision === "saved" ? "Family Memoryに保存しました" : "今回の会話だけで使います"}</strong>
-              <p>{candidateDecision === "saved" ? "次回から関連する話題のときだけ参照します。" : "会話後は長期記憶に残しません。"}</p>
+              <strong>{candidateDecision === "saved" ? "Family Memoryに保存しました" : candidateDecision === "discarded" ? "候補を削除しました" : "今回の会話だけで使います"}</strong>
+              <p>{candidateDecision === "saved" ? "次回から関連する話題のときだけ参照します。" : candidateDecision === "discarded" ? "長期記憶にも次回の会話にも利用しません。" : "会話後は長期記憶に残しません。"}</p>
             </div>
             <div className="candidate-next-actions">
               {candidateDecision === "saved" && onTryPersonalizedCall ? (

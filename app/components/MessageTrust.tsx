@@ -18,6 +18,8 @@ const examples = [
 
 export function MessageScreen({ message, setMessage, onTryCall }: MessageScreenProps) {
   const [registeredMessage, setRegisteredMessage] = useState("");
+  const [allowedUpdates, setAllowedUpdates] = useState({ robotics: true, enjoying: true });
+  const [privateDetails, setPrivateDetails] = useState({ schedule: true, personal: true });
   const trimmedMessage = message.trim();
 
   function submitMessage(event: FormEvent<HTMLFormElement>) {
@@ -30,14 +32,30 @@ export function MessageScreen({ message, setMessage, onTryCall }: MessageScreenP
   return (
     <section className="screen message-screen" aria-labelledby="message-screen-title">
       <header className="screen-heading">
-        <p className="eyebrow">家族から、和子さんへ</p>
-        <h1 id="message-screen-title">次の電話で話してほしいこと</h1>
-        <p>家族の近況を預けると、AIがいつもの会話に自然に織り込みます。</p>
+        <p className="eyebrow">家族から、家族AIへ</p>
+        <h1 id="message-screen-title">AIに伝えておく家族情報</h1>
+        <p>和子さんへ伝えてよい近況と、伝えない情報を先に決めます。毎回返信する必要はなく、AIが会話に合うときだけ自然に使います。</p>
       </header>
+
+      <section className="family-information-policy" aria-labelledby="family-information-policy-title">
+        <div className="family-info-heading"><div><p className="overline">山田 俊さん</p><h2 id="family-information-policy-title">祖母に伝えてよいこと</h2></div><span>2件をAIが参照</span></div>
+        <div className="family-info-columns">
+          <fieldset>
+            <legend>伝えてよい近況</legend>
+            <label aria-label="最近ロボット制作を頑張っていることを伝えてよい"><input type="checkbox" checked={allowedUpdates.robotics} onChange={(event) => setAllowedUpdates({ ...allowedUpdates, robotics: event.target.checked })} /><span><strong>最近ロボット制作を頑張っている</strong><small>趣味や活動の話題として利用</small></span></label>
+            <label aria-label="忙しいけれど楽しんでいることを伝えてよい"><input type="checkbox" checked={allowedUpdates.enjoying} onChange={(event) => setAllowedUpdates({ ...allowedUpdates, enjoying: event.target.checked })} /><span><strong>忙しいけれど楽しんでいる</strong><small>予定の詳細は伏せて近況だけ利用</small></span></label>
+          </fieldset>
+          <fieldset className="private-information">
+            <legend>AIが伝えないこと</legend>
+            <label aria-label="詳細な予定は伝えない"><input type="checkbox" checked={privateDetails.schedule} onChange={(event) => setPrivateDetails({ ...privateDetails, schedule: event.target.checked })} /><span><strong>詳細な予定</strong><small>会議名、時刻、場所は読み上げない</small></span></label>
+            <label aria-label="個人的な情報は伝えない"><input type="checkbox" checked={privateDetails.personal} onChange={(event) => setPrivateDetails({ ...privateDetails, personal: event.target.checked })} /><span><strong>個人的な情報</strong><small>明示的な許可なしに会話へ使わない</small></span></label>
+          </fieldset>
+        </div>
+      </section>
 
       <div className="message-layout">
         <form className="panel message-form" onSubmit={submitMessage}>
-          <label className="field-label" htmlFor="family-update">和子さんへ届ける近況</label>
+          <label className="field-label" htmlFor="family-update">追加で伝えてよい近況</label>
           <textarea
             id="family-update"
             value={message}
@@ -74,7 +92,7 @@ export function MessageScreen({ message, setMessage, onTryCall }: MessageScreenP
           </fieldset>
 
           <button className="button primary-button" type="submit" disabled={!trimmedMessage}>
-            次回の電話に登録する
+            家族情報として登録する
           </button>
         </form>
 
@@ -85,7 +103,7 @@ export function MessageScreen({ message, setMessage, onTryCall }: MessageScreenP
           <blockquote>
             「そういえば健太さん、{abstractFamilyMessage(trimmedMessage)}」
           </blockquote>
-          <p>和子さんの反応や返事は、家族Inboxのタイムラインへ届きます。</p>
+          <p>話題に合うときだけ使い、詳細な予定や許可していない個人情報は伝えません。</p>
         </aside>
       </div>
 
@@ -94,9 +112,9 @@ export function MessageScreen({ message, setMessage, onTryCall }: MessageScreenP
           <div className="panel registered-message">
             <span className="status-check" aria-hidden="true">✓</span>
             <div>
-              <strong>次回の電話に登録しました</strong>
+              <strong>AIへ家族情報を登録しました</strong>
               <p>「{registeredMessage}」</p>
-              <small>会話後、和子さんの返事が家族Inboxに届きます。</small>
+              <small>次回以降、会話の流れに合うときだけ自然に利用します。</small>
             </div>
             <button className="button secondary-button" type="button" onClick={onTryCall}>
               次回のAI電話を体験
@@ -166,7 +184,7 @@ export function TrustSettings() {
                 checked={sharingScope === "family"}
                 onChange={() => { setSharingScope("family"); announce("家族へ共有する設定に変更しました"); }}
               />
-              <span><strong>家族へ共有</strong><small>返事や気がかりを家族Inboxへ届けます</small></span>
+              <span><strong>家族へ共有</strong><small>返事や気がかりを家族向けのお知らせへ届けます</small></span>
             </label>
             <label aria-label="AIだけ記憶" className={sharingScope === "ai-only" ? "trust-option is-selected" : "trust-option"}>
               <input

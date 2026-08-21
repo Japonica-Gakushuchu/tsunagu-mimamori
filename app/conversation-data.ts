@@ -13,14 +13,14 @@ export const scenarioCards = {
 
 export const navItems: { id: ViewId; label: string; icon: string }[] = [
   { id: "home", label: "ホーム", icon: "⌂" },
-  { id: "inbox", label: "家族Inbox", icon: "受" },
+  { id: "inbox", label: "AIからのお知らせ", icon: "知" },
   { id: "thread", label: "会話の進み具合", icon: "↔" },
   { id: "phone", label: "AI電話", icon: "☎" },
-  { id: "message", label: "次に話してほしい", icon: "✎" },
+  { id: "message", label: "家族情報", icon: "✎" },
   { id: "guidance", label: "Family Guidance", icon: "指" },
   { id: "memory", label: "Family Memory", icon: "記" },
   { id: "voice", label: "Voice Personality", icon: "声" },
-  { id: "decision", label: "AIの判断と範囲", icon: "AI" },
+  { id: "decision", label: "AI Insights", icon: "AI" },
   { id: "evaluation", label: "AI品質", icon: "評" },
   { id: "settings", label: "信頼・設定", icon: "鍵" },
 ];
@@ -83,7 +83,7 @@ export const todayUnderstanding = [
 
 export const familyInsights = {
   base: [
-    { title: "外出の話題はいつもの範囲です", detail: "過去4週間は週2〜3回、今週は2回。会話に出た範囲では大きな変化はありません。", comparison: "過去4週 2〜3回 / 週 → 今週 2回", tone: "steady" },
+    { title: "外出について話す頻度が少し減っています", detail: "今日は買い物へ出かけましたが、最近7日間では外出の話題が1回でした。本人は『暑い日は家にいた』と話しています。", comparison: "過去30日 平均3回 / 週 → 最近7日 1回", tone: "attention" },
     { title: "前に話した趣味が会話のきっかけになりました", detail: "以前話していた家庭菜園について、今日は楽しそうに話していました。", comparison: "Conversation Memoryを参照", tone: "memory" },
     { title: "家族の近況を知ると安心する傾向があります", detail: "和子さんが承認したRelationship Memoryに沿い、俊さんの活動を次回の話題候補にしています。", comparison: "承認済みMemoryを利用", tone: "memory" },
   ],

@@ -60,7 +60,7 @@ export default function App() {
           {navItems.map((item) => (
             <button key={item.id} className={`nav-item ${view === item.id ? "is-active" : ""}`} onClick={() => navigate(item.id)} aria-current={view === item.id ? "page" : undefined}>
               <span aria-hidden="true">{item.icon}</span>{item.label}
-              {item.id === "inbox" && stage === "waiting" ? <b className="nav-count" aria-label="未回答1件">1</b> : null}
+              {item.id === "inbox" ? <b className="nav-count" aria-label="新しいお知らせ3件">3</b> : null}
             </button>
           ))}
         </nav>
@@ -112,7 +112,7 @@ export default function App() {
       <nav className="bottom-nav" aria-label="モバイルメニュー">
         {navItems.filter((item) => ["home", "inbox", "phone", "message", "voice"].includes(item.id)).map((item) => (
           <button key={item.id} className={view === item.id ? "is-active" : ""} onClick={() => navigate(item.id)} aria-current={view === item.id ? "page" : undefined}>
-            <span aria-hidden="true">{item.icon}</span><small>{item.label.replace("家族", "").replace("会話の進み具合", "進み具合").replace("次に話してほしい", "話題登録").replace("Voice Personality", "AIの声")}</small>
+            <span aria-hidden="true">{item.icon}</span><small>{item.label.replace("AIからの", "").replace("会話の進み具合", "進み具合").replace("Voice Personality", "AIの声")}</small>
           </button>
         ))}
       </nav>

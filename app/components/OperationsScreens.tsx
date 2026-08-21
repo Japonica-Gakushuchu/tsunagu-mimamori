@@ -212,12 +212,22 @@ export function DecisionTrustScreen() {
     <section className="ops-screen decision-screen" aria-labelledby="decision-title">
       <header className="ops-heading">
         <div>
-          <p className="screen-eyebrow">DECISION TRACE</p>
-          <h1 id="decision-title">AIの判断を、あとから人が確かめられる</h1>
-          <p>何を聞き、どう理解し、なぜ提案し、誰が許可したのか。結果だけでなく、判断の道筋を残します。</p>
+          <p className="screen-eyebrow">AI INSIGHTS</p>
+          <h1 id="decision-title">普段との違いと、AIの判断根拠</h1>
+          <p>何が変わったのか、どの発言を根拠にしたのか、家族に何を提案したのか。結果だけでなく判断の道筋を確かめられます。</p>
         </div>
         <span className="human-approved-badge"><span aria-hidden="true">✓</span> 本人承認済み</span>
       </header>
+
+      <section className="change-insight-panel" aria-labelledby="change-insight-title">
+        <div><p className="section-kicker">最近の変化</p><h2 id="change-insight-title">外出について話す頻度が少し減っています</h2><p>会話に現れた範囲を比較した気づきです。病名や原因は判断していません。</p></div>
+        <dl>
+          <div><dt>過去30日</dt><dd>外出の話題 平均 週3回</dd></div>
+          <div><dt>最近7日</dt><dd>外出の話題 1回</dd></div>
+          <div><dt>本人の発言</dt><dd>「最近暑くて、暑い日は家にいたよ」</dd></div>
+          <div><dt>AIの提案</dt><dd>週末に一度電話すると、より安心かもしれません</dd></div>
+        </dl>
+      </section>
 
       <section className="decision-causal-panel" aria-labelledby="causal-title">
         <div className="section-title-row"><div><p className="section-kicker">Scenario Aの判断記録</p><h2 id="causal-title">質問が家族へ届いた理由</h2></div><span>記録 ID: CR-0821-01</span></div>
@@ -225,7 +235,7 @@ export function DecisionTrustScreen() {
           <li><span className="causal-step">1</span><div><small>和子さんの元発言</small><blockquote>「俊のお小遣い、何に使ったのかね」</blockquote></div></li>
           <li><span className="causal-step">2</span><div><small>AIが解釈した意図</small><strong>有意義に使えていると分かれば、安心したい</strong><p>断定ではなく、会話から読み取った候補です。</p></div></li>
           <li><span className="causal-step">3</span><div><small>推奨したアクション</small><strong>俊さんへ、急がない質問として届ける</strong><p>Family Guidanceにより共有先は俊さんだけに限定。</p></div></li>
-          <li className="causal-approved"><span className="causal-step">4</span><div><small>本人の承認</small><strong>「ええ、このことだけ伝えて」</strong><p>承認後に初めて家族Inboxへ送りました。</p></div></li>
+          <li className="causal-approved"><span className="causal-step">4</span><div><small>本人の承認</small><strong>「ええ、このことだけ伝えて」</strong><p>承認後に初めて家族向けの会話支援へ送りました。</p></div></li>
         </ol>
       </section>
 

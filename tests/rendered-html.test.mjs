@@ -17,12 +17,13 @@ async function render() {
 }
 
 async function productSources() {
-  const [app, conversations, trust] = await Promise.all([
+  const [app, conversations, trust, screens] = await Promise.all([
     readFile(new URL("../app/App.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/conversation-data.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/components/MessageTrust.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/components/ResolutionScreens.tsx", import.meta.url), "utf8"),
   ]);
-  return { app, conversations, trust, all: `${app}\n${conversations}\n${trust}` };
+  return { app, conversations, trust, screens, all: `${app}\n${conversations}\n${trust}\n${screens}` };
 }
 
 test("server-renders the conversation-bridging product", async () => {
@@ -34,15 +35,19 @@ test("server-renders the conversation-bridging product", async () => {
   assert.match(html, /<html[^>]*lang="ja"/i);
   assert.match(html, /<title>[^<]*つなぐ便り[^<]*<\/title>/i);
   assert.match(html, /電話に出るだけ|いつもの電話/);
-  assert.match(html, /家族Inbox/);
+  assert.match(html, /AIからのお知らせ/);
   assert.match(html, /山田 和子/);
 });
 
-test("makes the growing family AI value visible in the first dashboard", async () => {
+test("makes reassurance and the growing family AI visible in the first dashboard", async () => {
   const response = await render();
   const html = await response.text();
 
-  assert.match(html, /話すたび、[\s\S]{0,80}家族らしい会話になる/);
+  assert.match(html, /今日がわかる。[\s\S]{0,80}話すほど、家族らしくなる/);
+  assert.match(html, /今日のお母さんの様子/);
+  assert.match(html, /今日 10:03/);
+  assert.match(html, /5分20秒/);
+  assert.match(html, /AIコメント/);
   for (const layer of ["Conversation Understanding", "Information Organization", "Family Memory"]) {
     assert.match(html, new RegExp(layer), `missing family AI layer: ${layer}`);
   }
@@ -50,7 +55,7 @@ test("makes the growing family AI value visible in the first dashboard", async (
     assert.match(html, new RegExp(signal), `missing understood signal: ${signal}`);
   }
   assert.match(html, /AIからの気づき/);
-  assert.match(html, /過去4週[\s\S]{0,80}今週/);
+  assert.match(html, /過去30日[\s\S]{0,120}最近7日/);
   assert.match(html, /メッセージアプリとの違い/);
 });
 
@@ -60,18 +65,35 @@ test("exposes the conversation loop and AI operations surfaces", async () => {
 
   for (const label of [
     "ホーム",
-    "家族Inbox",
+    "AIからのお知らせ",
     "会話の進み具合",
     "AI電話",
-    "次に話してほしい",
+    "家族情報",
     "Family Guidance",
     "Family Memory",
-    "AIの判断と範囲",
+    "AI Insights",
     "AI品質",
     "信頼・設定",
   ]) {
     assert.match(html, new RegExp(label), `missing core experience: ${label}`);
   }
+});
+
+test("keeps family updates low-effort and exposes sharing boundaries", async () => {
+  const { all, trust } = await productSources();
+
+  for (const copy of [
+    "基本的に返信は不要です",
+    "今日も元気に会話できました",
+    "AI Memory更新",
+    "AIに伝えておく家族情報",
+    "祖母に伝えてよいこと",
+    "詳細な予定",
+    "個人的な情報",
+  ]) {
+    assert.match(all, new RegExp(copy), `missing low-effort family update: ${copy}`);
+  }
+  assert.match(trust, /明示的な許可なしに会話へ使わない/);
 });
 
 test("supports all six demo scenarios and a complete conversation loop", async () => {

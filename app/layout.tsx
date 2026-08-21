@@ -20,13 +20,13 @@ const publicSiteUrl = process.env.SITE_URL
     : "http://localhost:3000");
 
 export const metadata: Metadata = {
-  title: "つなぐ便り｜話すほど家族を理解するAI",
-  description: "AIが電話で家族の近況や変化を自然につなぎ、会話を重ねるほどその家庭に合うコミュニケーションを育てます。",
+  title: "つなぐ便り｜見守り × 家族理解AI",
+  description: "AIが電話で親御さんの今日と普段との変化を伝え、話すほどその家庭に合うコミュニケーションを育てます。",
   metadataBase: new URL(publicSiteUrl),
   openGraph: {
-    title: "つなぐ便り｜話すほど家族を理解するAI",
-    description: "電話で暮らしを理解し、必要なことを整理し、承認された家族の記憶を次の会話へ。",
-    images: [{ url: "/og.png", width: 1536, height: 864, alt: "つなぐ便りのサービスイメージ" }],
+    title: "今日がわかる。話すほど、家族らしくなる。｜つなぐ便り",
+    description: "いつもの電話から今日の様子と変化を理解し、承認された家族の記憶を次の会話へ。",
+    images: [{ url: "/og.png", width: 1536, height: 1024, alt: "見守りと家族理解AIを表した、つなぐ便りのサービスイメージ" }],
   },
   twitter: { card: "summary_large_image", images: ["/og.png"] },
   icons: {

@@ -85,7 +85,7 @@ function buildExperience(
         { ai: identity, replies: ["ああ、つなぐさん。こんにちは", "はい、いつもの電話ね"] },
         { ai: naturalUpdate, replies: ["そうなの。元気ならよかった", "忙しいなら無理しなくていいよ"] },
         { ai: "和子さんからも、健太さんへ伝えておきたいことはありますか？", replies: ["忙しいなら無理して電話しなくていいよ", "元気なら安心したと伝えて"] },
-        { ai: "わかりました。そのお気持ちを健太さんの家族Inboxへ届けますね。", replies: ["お願いね", "ありがとう"] },
+        { ai: "わかりました。そのお気持ちを健太さんへのお知らせとして預かりますね。", replies: ["お願いね", "ありがとう"] },
       ],
     };
   }
@@ -138,12 +138,12 @@ function buildExperience(
       nextStage: resolutionStage,
       destination: "decision",
       completionTitle: "この話は、家族へ共有しません",
-      completionDetail: "和子さんの希望を確認し、家族Inboxや通知には出さず、次の会話のためにAIだけが覚えます。",
+      completionDetail: "和子さんの希望を確認し、家族向けのお知らせや通知には出さず、次の会話のためにAIだけが覚えます。",
       resultLabel: "プライバシーを優先した判断",
       resultText: "話題はAI内の会話メモだけに残し、健太さんを含む家族には知らせません。",
       appliedRule: "本人の共有希望を最優先：「家族には言わない」内容は家族へ共有しない",
       did: "共有範囲を聞き直し、AIだけが記憶することへの同意を確認しました。",
-      didNot: "家族Inboxへの掲載、家族への通知、会話内容の外部共有はしていません。",
+      didNot: "家族向けお知らせへの掲載、通知、会話内容の外部共有はしていません。",
       turns: [
         { ai: identity, replies: ["ああ、つなぐさん。こんにちは", "はい、いつもの電話ね"] },
         { ai: "今日は、何か話しておきたいことはありますか？", replies: ["昔の友人を思い出して、少し寂しくなる時があるの", "時々、昔のことを思い出すんだよ"] },
@@ -169,7 +169,9 @@ function buildExperience(
       didNot: "家族への即時通知、医学的な評価、受診の提案はしていません。",
       turns: [
         { ai: identity, replies: ["はい、こんにちは", "ああ、つなぐさんね"] },
-        { ai: "昨夜は、よく眠れましたか？", replies: ["昨日はあまり眠れなかったの", "何度か目が覚めてしまってね"] },
+        { ai: "こんにちは。今日はどんな一日でしたか？", replies: ["今日はスーパーへ買い物に行ったよ", "午前中に買い物へ行ってきたよ"] },
+        { ai: "最近暑いですが、今日は外に出られたんですね。前に話していた家庭菜園、その後どうですか？", replies: ["苗が少し大きくなってきたよ", "朝に水をやるのが楽しみなんだよ"] },
+        { ai: "楽しみが続いているんですね。ところで昨夜は、よく眠れましたか？", replies: ["昨日はあまり眠れなかったの", "何度か目が覚めてしまってね"] },
         { ai: "それは少し疲れますね。今日は食事をとれて、いつも通り過ごせていますか？", replies: ["朝ごはんは食べたし、普段通りだよ", "少し眠いけど、ごはんも食べているよ"] },
         { ai: "ご家族は、こうした軽い変化はすぐ通知せず、毎日のまとめで知りたいと設定しています。今日のまとめに入れてよいですか？", replies: ["ええ、それでいいよ", "急がせなくていいから、まとめで伝えて"] },
         { ai: "わかりました。今すぐの通知はせず、今夜のまとめで必要な内容だけをお伝えします。", replies: ["ありがとう", "それならいいね"] },
@@ -291,7 +293,7 @@ function StageStatus({
       ? "俊さんから返事が届きました"
       : "この家族の会話は完結しました";
   const detail = isWaiting
-    ? "和子さんの気がかりを、答えやすい質問にして家族Inboxへ届けました。急ぎの催促はしません。"
+    ? "和子さんの気がかりを、答えやすい質問にして会話支援へ届けました。急ぎの催促はしません。"
     : isAnswered
       ? "回答はつなぐAIが預かっています。次回のいつもの電話で、和子さんへ自然にお伝えします。"
       : "気がかりを預かり、俊さんの答えを届け、和子さんの安心まで家族につながりました。";
@@ -317,7 +319,7 @@ function StageStatus({
           <p>電話で聞いた内容を無断で広げず、共有の確認を取った話題だけを扱います。</p>
         </div>
         <button className="phone-family-button" type="button" onClick={() => onComplete(stage, destination)}>
-          {isWaiting ? "家族Inboxを見る" : isAnswered ? "会話の進み具合を見る" : "ホームへ戻る"}
+          {isWaiting ? "会話支援を見る" : isAnswered ? "会話の進み具合を見る" : "ホームへ戻る"}
           <span aria-hidden="true"> →</span>
         </button>
       </article>
@@ -502,9 +504,9 @@ function ActiveSimulator({
             onClick={() => onComplete(experience.nextStage, experience.destination)}
           >
             {experience.destination === "inbox"
-              ? "家族Inboxで見る"
+              ? "会話支援で見る"
               : experience.destination === "decision"
-                ? "AIの判断と範囲を見る"
+                ? "AI Insightsを見る"
                 : experience.destination === "memory"
                   ? "Family Memoryを確認する"
                 : "家族のホームで見る"}

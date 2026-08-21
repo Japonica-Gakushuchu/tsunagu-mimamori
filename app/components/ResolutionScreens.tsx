@@ -113,31 +113,36 @@ function TodayUnderstanding() {
   return (
     <section className="today-understanding" aria-labelledby="today-understanding-title">
       <header>
-        <div><p className="section-kicker">Layer 1・今日の電話から</p><h2 id="today-understanding-title">会話から理解した、今日の暮らし</h2></div>
-        <span className="conversation-complete-chip"><span aria-hidden="true">✓</span> 今日も会話できました</span>
+        <div><p className="section-kicker">今日 10:03のAI電話から</p><h2 id="today-understanding-title">今日のお母さんの様子</h2></div>
+        <span className="conversation-complete-chip"><span aria-hidden="true">●</span> 普段通り</span>
       </header>
-      <p className="understanding-summary">文字起こしを並べるのではなく、和子さんが話した範囲から生活の様子を整理しています。</p>
+      <div className="today-call-meta" aria-label="今日の会話記録">
+        <span><small>最終会話</small><strong>今日 10:03</strong></span>
+        <span><small>会話時間</small><strong>5分20秒</strong></span>
+        <span><small>応答</small><strong>いつもの電話で会話</strong></span>
+      </div>
       <dl>
-        {todayUnderstanding.map((item) => (
+        {todayUnderstanding.slice(0, 5).map((item) => (
           <div key={item.label}>
             <dt><span aria-hidden="true">{item.icon}</span>{item.label}</dt>
             <dd>{item.value}</dd>
           </div>
         ))}
       </dl>
-      <small>今日 10:03・4分12秒。日々の様子の共有であり、医療的な診断ではありません。</small>
+      <blockquote className="today-ai-comment"><strong>AIコメント</strong>「今日は家庭菜園のお話をされていました。会話も普段通りで、大きな変化は見られません。」</blockquote>
+      <small>本人が話した範囲から生活の様子を整理しています。医療的な診断ではありません。</small>
     </section>
   );
 }
 
-function AiInsights({ scenarioId }: { scenarioId: ScenarioId }) {
+function AiInsights({ scenarioId, onNavigate }: { scenarioId: ScenarioId; onNavigate: (view: ViewId) => void }) {
   const insights = scenarioId === "C" ? familyInsights.C : scenarioId === "D" ? familyInsights.D : familyInsights.base;
 
   return (
     <section className="ai-insights" aria-labelledby="ai-insights-title">
       <header>
         <div><p className="section-kicker">Layer 2 + 3・過去との比較</p><h2 id="ai-insights-title">AIからの気づき</h2></div>
-        <span>断定せず、会話の変化を表示</span>
+        <button className="text-button" type="button" onClick={() => onNavigate("decision")}>詳しい判断を見る <span aria-hidden="true">→</span></button>
       </header>
       <ul>
         {insights.map((insight) => (
@@ -147,6 +152,17 @@ function AiInsights({ scenarioId }: { scenarioId: ScenarioId }) {
           </li>
         ))}
       </ul>
+      {scenarioId !== "C" && scenarioId !== "D" ? (
+        <details className="insight-reasoning">
+          <summary>「少し気になる変化」の判断根拠を見る</summary>
+          <dl>
+            <div><dt>過去30日</dt><dd>外出の話題：平均 週3回</dd></div>
+            <div><dt>最近7日</dt><dd>外出の話題：1回</dd></div>
+            <div><dt>本人の発言</dt><dd>「最近暑くて、暑い日は家にいたよ」</dd></div>
+            <div><dt>AIの提案</dt><dd>週末に一度電話すると、より安心かもしれません</dd></div>
+          </dl>
+        </details>
+      ) : null}
       <p className="insight-boundary">AIは病名や原因を判断しません。会話に現れた変化と、その比較範囲を家族へ示します。</p>
     </section>
   );
@@ -211,23 +227,23 @@ export function ResolutionHome({
       <section className="resolution-hero" aria-labelledby="resolution-home-title">
         <div className="resolution-hero-copy">
           <p className="screen-eyebrow">AI FAMILY AGENT</p>
-          <h1 id="resolution-home-title">話すたび、<br />家族らしい会話になる。</h1>
-          <p>Tsunaguは、離れて暮らす家族の間にAIエージェントが入り、電話を通じて日々の近況や変化を自然につなぐサービスです。</p>
+          <h1 id="resolution-home-title">今日がわかる。<br />話すほど、家族らしくなる。</h1>
+          <p>Tsunaguは、離れて暮らす家族の間にAIエージェントが入り、電話を通じて高齢者の日々の状態や家族の近況を自然につなぐサービスです。</p>
         </div>
         <div className="resolution-hero-note">
           <span aria-hidden="true">育</span>
-          <p><strong>会話を重ねるほど、その家族を理解。</strong>本人が認めた好みや関係性を次の電話へ活かし、その家庭に合ったコミュニケーションを育てます。</p>
+          <p><strong>親御さんは、いつもの電話で話すだけ。</strong>家族は毎日電話しなくても今日の様子と普段との違いが分かり、必要なときだけ直接連絡できます。</p>
         </div>
       </section>
 
-      <FamilyAiLayers onNavigate={onNavigate} />
-
       <div className="family-dashboard-grid">
         <TodayUnderstanding />
-        <AiInsights scenarioId={scenarioId} />
+        <AiInsights scenarioId={scenarioId} onNavigate={onNavigate} />
       </div>
 
-      <HealthMiniCard scenarioId={scenarioId} />
+      <FamilyAiLayers onNavigate={onNavigate} />
+
+      {scenarioId === "C" || scenarioId === "D" ? <HealthMiniCard scenarioId={scenarioId} /> : null}
 
       <section className="conversation-overview" aria-label="家族の会話の状況">
         <div><span aria-hidden="true">↔</span><p><strong>{stage === "completed" ? "0件" : "1件"}</strong>AIが仲介中</p></div>
@@ -308,12 +324,12 @@ export function ResolutionHome({
           <div><p className="section-kicker">高度機能と安全な運用</p><h2 id="agent-ops-title">必要なときは支援し、任せきりにしない</h2></div>
         </div>
         <div className="agent-ops-entry-grid">
-          <button type="button" onClick={() => onNavigate("decision")}><span aria-hidden="true">根</span><strong>判断の根拠</strong><small>元発言から行動まで確認</small></button>
+          <button type="button" onClick={() => onNavigate("decision")}><span aria-hidden="true">根</span><strong>AI Insights</strong><small>変化と判断根拠を確認</small></button>
           <button type="button" onClick={() => onNavigate("guidance")}><span aria-hidden="true">指</span><strong>Family Guidance</strong><small>家族ルールを編集</small></button>
           <button type="button" onClick={() => onNavigate("memory")}><span aria-hidden="true">記</span><strong>Family Memory</strong><small>記憶を確認して育てる</small></button>
           <button type="button" onClick={() => onNavigate("voice")}><span aria-hidden="true">声</span><strong>Voice Personality</strong><small>家族に合う話し方を確認</small></button>
           <button type="button" onClick={() => onNavigate("evaluation")}><span aria-hidden="true">評</span><strong>AI品質と完結率</strong><small>20ケースで継続評価</small></button>
-          <button type="button" onClick={() => onNavigate("message")}><span aria-hidden="true">便</span><strong>次に話してほしいこと</strong><small>家族から話題を預ける</small></button>
+          <button type="button" onClick={() => onNavigate("message")}><span aria-hidden="true">便</span><strong>AIに伝えておく家族情報</strong><small>伝えてよい近況を預ける</small></button>
           <button type="button" onClick={() => onNavigate("settings")}><span aria-hidden="true">鍵</span><strong>信頼・プライバシー</strong><small>共有と録音の範囲</small></button>
         </div>
       </section>
@@ -358,37 +374,32 @@ export function InboxScreen({
   return (
     <div className={`resolution-screen inbox-screen scenario-${scenarioId}`}>
       <header className="screen-heading">
-        <p className="screen-eyebrow">FAMILY INBOX</p>
-        <h1>急がなくてよい質問に、都合のよいときに。</h1>
-        <p>AIが親との会話から、家族に聞きたいことだけを短く整理しています。</p>
+        <p className="screen-eyebrow">AI UPDATES</p>
+        <h1>AIからのお知らせ</h1>
+        <p>今日の様子、普段との変化、家族AIが新しく理解したことを、必要な分だけお届けします。基本的に返信は不要です。</p>
       </header>
 
-      <div className="inbox-layout">
-        <aside className="inbox-list" aria-labelledby="inbox-list-title">
-          <div className="inbox-list-heading">
-            <h2 id="inbox-list-title">届いていること</h2>
-            <span>{isWaiting ? "2" : "1"}件</span>
-          </div>
-          {inboxTopics.map((item, index) => (
-            <article className={`inbox-list-item ${index === 0 ? "is-selected" : ""}`} key={item.id}>
-              <span className="topic-person small" aria-hidden="true">和</span>
-              <div>
-                <h3>{item.title}</h3>
-                <p>{item.person}・{item.relationship}</p>
-                <small>{index === 0 && !isWaiting ? stageShortLabels[stage] : item.urgency}</small>
-              </div>
-            </article>
-          ))}
-        </aside>
+      <section className="update-feed" aria-labelledby="update-feed-title">
+        <div className="update-feed-heading"><h2 id="update-feed-title">今日届いたこと</h2><span>3件・返信不要</span></div>
+        <div className="update-cards">
+          <article className="update-card update-steady">
+            <span aria-hidden="true">✓</span><div><p>今日の様子</p><h3>今日も元気に会話できました</h3><small>10:03・5分20秒／体調、食事、睡眠ともに普段通りです。</small></div>
+          </article>
+          <article className="update-card update-attention">
+            <span aria-hidden="true">比</span><div><p>気になる変化</p><h3>最近、外出について話す頻度が少し減っています</h3><small>過去30日の平均 週3回に対し、最近7日は1回。医療的な判断ではありません。</small></div>
+          </article>
+          <article className="update-card update-memory">
+            <span aria-hidden="true">記</span><div><p>AI Memory更新</p><h3>俊さんがロボット制作に興味があることを理解しました</h3><small>人が保存を承認した情報だけを、次の会話に活かします。</small></div>
+          </article>
+        </div>
+      </section>
 
+      <aside className="no-reply-note"><span aria-hidden="true">時</span><p><strong>家族の作業を増やしません。</strong>毎回返信する必要はありません。AIが変化を整理し、直接の連絡が役立ちそうなときだけ提案します。</p></aside>
+
+      <details className="advanced-inbox" open={isWaiting && scenarioId === "A"}>
+        <summary>必要なときの会話支援を見る <span>{stageShortLabels[stage]}</span></summary>
         <section className="inbox-detail" aria-labelledby="inbox-topic-title">
-          <header className="inbox-detail-header">
-            <div>
-              <p>{topic.person}・{topic.relationship}から</p>
-              <h2 id="inbox-topic-title">{topic.title}</h2>
-            </div>
-            <StageBadge stage={stage} />
-          </header>
+          <header className="inbox-detail-header"><div><p>{topic.person}・{topic.relationship}から</p><h2 id="inbox-topic-title">{topic.title}</h2></div><StageBadge stage={stage} /></header>
 
           <div className="intent-card">
             <span aria-hidden="true">気</span>
@@ -444,7 +455,7 @@ export function InboxScreen({
           )}
 
           <footer className="inbox-detail-footer">
-            <span>通知を急かさず、それぞれのペースで会話を進めます。</span>
+            <span>このように本人が答えを求めた話題だけ、Conversation Resolutionで支援します。</span>
             {(isScheduled || isCompleted) && (
               <button className="text-button" type="button" onClick={() => onNavigate("thread")}>
                 会話の進み具合を見る <span aria-hidden="true">→</span>
@@ -452,7 +463,7 @@ export function InboxScreen({
             )}
           </footer>
         </section>
-      </div>
+      </details>
     </div>
   );
 }
@@ -475,7 +486,7 @@ export function ThreadScreen({
     detected: { actor: "つなぐ AI", detail: "和子さんの発言から、解決できそうな気がかりを候補として検出" },
     approval_pending: { actor: "つなぐ AI", detail: "「俊さんに、都合のよいときに聞いてみましょうか？」と本人へ確認" },
     approved: { actor: "和子さん", detail: "「お願い。このことだけ伝えて」と共有先と範囲を承認" },
-    awaiting_family: { actor: "俊さん", detail: "急ぎではない質問として家族Inboxで回答待ち" },
+    awaiting_family: { actor: "俊さん", detail: "急ぎではない質問として家族向けの会話支援で回答待ち" },
     answer_received: { actor: "俊さん", detail: answer.trim() || "ロボットの部品、本、交通費に使っているよ" },
     delivery_pending: { actor: "つなぐ AI", detail: "回答を保持し、次回の電話で自然に伝える準備が完了" },
     delivered: { actor: "つなぐ AI", detail: "和子さんへ、俊さんのお金の使い道を返却" },
@@ -560,7 +571,7 @@ export function ThreadScreen({
         <div>
           <p className="section-kicker">{isComplete ? "会話の結果" : "次の一歩"}</p>
           <h2 id="thread-next-title">
-            {stage === "new" && "家族Inboxで質問を確認します"}
+            {stage === "new" && "必要な会話支援で質問を確認します"}
             {stage === "waiting" && "俊さんの都合のよいときに回答します"}
             {stage === "answered" && "回答を次回の電話にセットします"}
             {stage === "scheduled" && "AIが和子さんへ、自然な会話で伝えます"}

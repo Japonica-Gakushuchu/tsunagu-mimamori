@@ -45,6 +45,57 @@ detected
 
 各遷移には許可された次状態を定義し、承認待ちを飛ばして家族へ共有することはできません。共有しないと本人が選んだ話題は、家族タスクを作らずConversationを閉じます。
 
+## ディレクトリ構成
+tsunagu-mimamori/
+├── src/
+│   ├── app/                         # ページ・ルーティング
+│   │   ├── page.tsx                 # ホーム画面
+│   │   ├── inbox/                   # 家族Inbox
+│   │   ├── conversation/            # 会話進行状況
+│   │   ├── phone/                   # AI電話体験
+│   │   ├── memory/                  # Family Memory管理
+│   │   └── settings/                # 信頼・設定画面
+│   │
+│   ├── components/                  # 共通UIコンポーネント
+│   │   ├── conversation/            # 会話タイムライン
+│   │   ├── family/                  # 家族共有UI
+│   │   ├── memory/                  # Memory候補・承認UI
+│   │   ├── phone/                   # 電話体験UI
+│   │   └── ui/                      # ボタン等の共通部品
+│   │
+│   ├── data/                        # モックデータ
+│   │   ├── scenarios.ts             # Scenario A-F
+│   │   ├── family-memory.ts         # Family Memoryデータ
+│   │   ├── conversations.ts         # 会話状態データ
+│   │   └── settings.ts              # 設定データ
+│   │
+│   ├── lib/                         # ロジック
+│   │   ├── conversation-agent.ts    # 会話状態管理
+│   │   ├── memory-engine.ts        # Memory候補生成
+│   │   ├── permission.ts            # 共有権限管理
+│   │   └── evaluation.ts            # 評価指標計算
+│   │
+│   ├── types/                       # TypeScript型定義
+│   │   ├── conversation.ts
+│   │   ├── memory.ts
+│   │   ├── family.ts
+│   │   └── voice.ts
+│   │
+│   └── styles/
+│       └── globals.css
+│
+├── public/
+│   └── images/
+│
+├── tests/
+│   ├── conversation.test.ts
+│   ├── memory.test.ts
+│   └── safety.test.ts
+│
+├── package.json
+├── vite.config.ts
+├── tsconfig.json
+└── README.md
 ## Human in the Loop
 
 - AIが共有候補を検出しても、電話内で「家族に聞いてみましょうか？」と本人へ確認します。
@@ -62,6 +113,33 @@ detected
 | 複雑な優先度の候補生成 | 同じ発信番号・時刻、禁止操作のブロック |
 
 AIは広い文脈を理解できますが、外部への実行範囲はルールと人の承認で狭く制限します。
+
+## AI Agent Architecture
+                    User
+                     │
+                     ▼
+          Conversation Interface
+                     │
+                     ▼
+              AI Agent Layer
+        ┌────────────┼────────────┐
+        ▼            ▼            ▼
+  Intent理解    Memory候補生成   次回話題生成
+
+        │
+        ▼
+
+      Safety Layer
+        │
+ ┌──────┴──────┐
+ ▼             ▼
+Rule Engine   Human Approval
+
+        │
+
+        ▼
+
+ Family Memory / Conversation State
 
 ## Safety Boundary
 

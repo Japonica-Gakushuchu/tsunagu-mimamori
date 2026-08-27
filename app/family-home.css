@@ -154,3 +154,29 @@ body:has(.family-home-app){margin:0;padding:0;background:#f5f7f8;color:#102440}
   .observation-note p{font-size:21px;line-height:1.8}
   .conversation-summary-body .privacy-note{margin-top:26px;font-size:16px}
 }
+
+/* Larger at-a-glance scale for family viewing on tablet and desktop. */
+@media(min-width:601px){
+  .home-section{padding:34px 38px}
+  .section-heading h2{font-size:34px}
+  .call-duration{font-size:19px}
+  .highlight-list{margin-top:20px}
+  .highlight-row{min-height:150px;grid-template-columns:74px minmax(0,1fr) 30px;column-gap:22px}
+  .highlight-icon{width:50px;height:50px;transform:scale(1.32)}
+  .highlight-heading{gap:13px}
+  .highlight-heading h3{font-size:31px}
+  .highlight-copy p{margin-top:8px;font-size:24px;line-height:1.7}
+  .source-tag{padding:6px 13px;font-size:15px}
+  .row-arrow{font-size:35px}
+  .highlight-card>.ai-insight-card{margin-top:24px;padding:32px 34px}
+  .ai-insight-heading{gap:18px}
+  .sparkle-icon{width:56px;height:56px;font-size:43px}
+  .ai-insight-heading h2{font-size:32px}
+  .ai-insight-card>p{margin-top:22px;font-size:24px;line-height:1.8}
+  .highlight-card>.conversation-summary-card{border-radius:22px}
+  .conversation-summary-card summary{min-height:148px;grid-template-columns:66px minmax(0,1fr) 30px;column-gap:22px}
+  .document-icon{width:62px;height:62px}
+  .conversation-summary-card summary strong{font-size:31px}
+  .conversation-summary-card summary small{font-size:20px}
+  .summary-arrow{font-size:35px}
+}

@@ -160,8 +160,8 @@
 
 /* Mobile proportions follow the supplied iPhone reference screens. */
 @media(max-width:600px){
-  .family-subpage-app .family-header{height:68px}
-  .family-subpage-main{gap:7px}
+  .family-subpage-app .family-header{height:calc(76px + env(safe-area-inset-top));min-height:calc(76px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top)}
+  .family-subpage-main{gap:7px;padding-top:8px}
   .family-page-heading{padding:2px 4px 5px}
   .family-page-heading h1{font-size:21px}
 

@@ -74,7 +74,7 @@ export function SettingsScreen() {
           <summary>
             <span className="settings-title-line"><h2 id="privacy-settings-title">プライバシー設定</h2><b aria-hidden="true">⌃</b></span>
             <span className="settings-preview">
-              {data.privacy.map((category) => <span className="preview-row" key={category.id}><i aria-hidden="true">♙</i><strong>{category.label}</strong><em>{shareLabels[category.share_level]}</em><b>›</b></span>)}
+              {data.privacy.map((category) => <span className="preview-row" key={category.id}><i className="privacy-topic-icon" aria-hidden="true" /><strong>{category.label}</strong><em>{shareLabels[category.share_level]}</em><b>›</b></span>)}
             </span>
           </summary>
           <div className="settings-expanded">

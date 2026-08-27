@@ -62,7 +62,51 @@ body:has(.family-home-app){margin:0;padding:0;background:#f5f7f8;color:#102440}
 }
 
 /* Keep the AI insight pictogram legible inside its white circle. */
-.sparkle-icon{padding-bottom:1px;font-size:38px;line-height:1}
+.sparkle-icon{padding:0;font-size:38px;line-height:1}
+.sparkle-icon i{display:block;font-style:normal;line-height:1;transform:translateY(-2px)}
 @media(max-width:600px){.sparkle-icon{font-size:31px}}
+
+/* A softer, friendlier normal-state expression. */
+.status-face.status-normal .status-eye{top:36px;width:14px;height:14px}
+.status-face.status-normal .status-mouth{bottom:28px;width:46px;height:12px;border-bottom-width:5px;border-radius:0 0 50% 50%}
+@media(max-width:600px){
+  .status-face.status-normal .status-eye{top:22px;width:10px;height:10px}
+  .status-face.status-normal .status-eye-left{left:17px}
+  .status-face.status-normal .status-eye-right{right:17px}
+  .status-face.status-normal .status-mouth{bottom:17px;width:34px;height:9px;border-bottom-width:4px}
+}
+
+/* Keep the walking pictogram comfortably inside its circular background. */
+.highlight-icon-outing .walk-head{left:21px;top:9px;width:8px;height:8px}
+.highlight-icon-outing .walk-body{left:23px;top:17px;width:4px;height:13px}
+.highlight-icon-outing .walk-arm-left{left:22px;top:19px;width:3px;height:11px}
+.highlight-icon-outing .walk-arm-right{left:26px;top:19px;width:3px;height:11px}
+.highlight-icon-outing .walk-leg-left{left:23px;top:28px;width:3px;height:12px}
+.highlight-icon-outing .walk-leg-right{left:26px;top:28px;width:3px;height:12px}
+@media(max-width:600px){
+  .highlight-icon-outing .walk-head{left:17px;top:7px}
+  .highlight-icon-outing .walk-body{left:19px;top:15px}
+  .highlight-icon-outing .walk-arm-left{left:18px;top:17px}
+  .highlight-icon-outing .walk-arm-right{left:22px;top:17px}
+  .highlight-icon-outing .walk-leg-left{left:19px;top:26px;height:11px}
+  .highlight-icon-outing .walk-leg-right{left:22px;top:26px;height:11px}
+}
+
+.highlight-icon-mood{padding-top:3px;font-size:32px;line-height:1}
+@media(max-width:600px){.highlight-icon-mood{padding-top:2px;font-size:29px}}
+
+/* Larger reading scale for the family overview on tablet and desktop. */
+@media(min-width:601px){
+  .highlight-row{min-height:130px}
+  .highlight-heading h3{font-size:26px}
+  .highlight-copy p{font-size:20px;line-height:1.65}
+  .source-tag{padding:5px 12px;font-size:13px}
+  .ai-insight-heading h2{font-size:25px}
+  .ai-insight-card>p{font-size:20px;line-height:1.75}
+  .ai-insight-card>small{font-size:14px}
+  .conversation-summary-card summary{min-height:128px}
+  .conversation-summary-card summary strong{font-size:26px}
+  .conversation-summary-card summary small{font-size:18px}
+}
 .family-bottom-nav a{min-width:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;color:#747f8e;text-decoration:none}.family-bottom-nav a:hover,.family-bottom-nav a.is-active{color:var(--navy)}
 .notification-button{text-decoration:none;color:var(--navy)}

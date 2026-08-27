@@ -132,7 +132,7 @@ export default function App() {
           {insight ? (
           <aside className="ai-insight-card" aria-labelledby="ai-insight-title">
             <div className="ai-insight-heading">
-              <span className="sparkle-icon" aria-hidden="true">✦</span>
+              <span className="sparkle-icon" aria-hidden="true"><i>✦</i></span>
               <div>
                 <h2 id="ai-insight-title">AIからの気づき</h2>
               </div>

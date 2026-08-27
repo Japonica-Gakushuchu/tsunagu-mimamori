@@ -109,6 +109,26 @@
 @media(max-width:360px){.family-subpage-main{width:calc(100% - 24px)}.personality-fieldset label strong{font-size:6px}.preview-row>em{max-width:38%}}
 @media(prefers-reduced-motion:reduce){.family-subpage-app *{transition-duration:.01ms!important}}
 
+/* Settings remain comfortably readable on tablet and desktop layouts. */
+@media(min-width:601px){
+  .calendar-strip{padding:10px 4px 14px}
+  .calendar-month strong{font-size:24px}
+  .calendar-month button{width:52px;height:44px;font-size:32px}
+  .calendar-days{margin-top:8px}
+  .calendar-days span{height:72px;gap:7px}
+  .calendar-days small{font-size:16px}
+  .calendar-days b{width:44px;height:44px;font-size:20px}
+  .settings-title-line{min-height:72px;padding:0 24px}
+  .settings-title-line h2{font-size:24px}
+  .settings-title-line>b{font-size:21px}
+  .settings-preview{padding:0 24px 8px}
+  .preview-row{min-height:70px;gap:15px}
+  .preview-row>i{width:31px;font-size:20px}
+  .preview-row>strong{font-size:18px}
+  .preview-row>em{font-size:17px}
+  .preview-row>b{font-size:27px}
+}
+
 /* Mobile proportions follow the supplied iPhone reference screens. */
 @media(max-width:600px){
   .family-subpage-app .family-header{height:68px}

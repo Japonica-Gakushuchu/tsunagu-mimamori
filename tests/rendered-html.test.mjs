@@ -37,6 +37,8 @@ test("server-renders the family reassurance home", async () => {
   assert.match(html, /今日[\s\S]{0,30}9:00[\s\S]{0,30}にAIとお話ししました/);
   assert.match(html, /普段通りです/);
   assert.match(html, /会話から、いつも通りの様子が見られました/);
+  assert.match(html, /src="\/mother-profile\.jpg"/);
+  assert.doesNotMatch(html, /\/_next\/image\?url=/);
 });
 
 test("keeps the three-second hierarchy and source labels explicit", async () => {
@@ -143,6 +145,8 @@ test("renders the profile while keeping AI-only memory contents private", async 
     assert.match(html, new RegExp(label), `missing profile content: ${label}`);
   }
   assert.match(html, /3[\s\S]{0,20}件/);
+  assert.match(html, /src="\/mother-profile\.jpg"/);
+  assert.doesNotMatch(html, /\/_next\/image\?url=/);
 });
 
 test("renders usable call, AI personality, and privacy settings", async () => {

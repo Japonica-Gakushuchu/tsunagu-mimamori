@@ -14,7 +14,7 @@ export function ProfileScreen() {
       description="AIがその人らしい会話をするための、家族と本人が共有した情報です。"
     >
       <section className="family-panel profile-hero">
-        <Image className="profile-avatar" src="/mother-profile.jpg" width={68} height={68} alt="お母さんのプロフィール写真" priority />
+        <Image className="profile-avatar" src="/mother-profile.jpg" width={68} height={68} alt="お母さんのプロフィール写真" priority unoptimized />
         <div><h2>{person.display_name}</h2><p>{person.age}歳・{person.gender_label}</p><small>家族との関係：{person.relationship_label}</small></div>
         <button type="button" className="soft-action-button"><span aria-hidden="true">✎</span> 編集</button>
       </section>

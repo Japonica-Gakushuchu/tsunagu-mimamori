@@ -93,7 +93,7 @@ export default function App() {
       <main id="home" className="family-home-main">
         <section className="person-status-card" aria-labelledby="today-person-name">
           <div className="person-summary">
-            <Image className="mother-avatar" src="/mother-profile.jpg" width={76} height={76} alt="お母さんのプロフィール写真" priority />
+            <Image className="mother-avatar" src="/mother-profile.jpg" width={76} height={76} alt="お母さんのプロフィール写真" priority unoptimized />
             <div>
               <p className="relationship-label">見守り中</p>
               <h1 id="today-person-name">{report.care_recipient.display_name}</h1>

@@ -118,5 +118,14 @@ body:has(.family-home-app){margin:0;padding:0;background:#f5f7f8;color:#102440}
   .status-copy h2{font-size:40px}
   .status-copy p{font-size:20px;line-height:1.7}
 }
+
+/* Monochrome CSS gear to match the other bottom-navigation pictograms. */
+.nav-settings{position:relative;width:27px;height:27px;font-size:0}
+.nav-settings b,.nav-settings b:before,.nav-settings b:after,.nav-settings:before{content:"";position:absolute;left:11px;top:1px;width:5px;height:25px;border-radius:3px;background:currentColor}
+.nav-settings b:before{left:0;top:0;transform:rotate(45deg)}
+.nav-settings b:after{left:0;top:0;transform:rotate(-45deg)}
+.nav-settings:before{transform:rotate(90deg)}
+.nav-settings i{position:absolute;z-index:2;left:5px;top:5px;width:17px;height:17px;border:3px solid currentColor;border-radius:50%;background:#fff}
+.nav-settings i:after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:currentColor;transform:translate(-50%,-50%)}
 .family-bottom-nav a{min-width:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;color:#747f8e;text-decoration:none}.family-bottom-nav a:hover,.family-bottom-nav a.is-active{color:var(--navy)}
 .notification-button{text-decoration:none;color:var(--navy)}

@@ -54,7 +54,7 @@ export function FamilyBottomNavigation({ active }: { active: FamilyNavId }) {
             <span className={`nav-symbol nav-${item.icon}`} aria-hidden="true">
               {item.icon === "record" ? <><i /><i /><i /></> : null}
               {item.icon === "profile" ? <><i /><b /></> : null}
-              {item.icon === "settings" ? "⚙" : null}
+              {item.icon === "settings" ? <><i /><b /></> : null}
             </span>
             <small>{item.label}</small>
           </a>

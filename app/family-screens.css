@@ -195,3 +195,21 @@
   .settings-preview{padding:0 16px 4px}
   .preview-row{min-height:62px}
 }
+
+/* Keep the person identity as prominent as the larger profile content. */
+@media(min-width:601px){
+  .profile-hero{min-height:190px;padding:28px 32px;gap:28px}
+  .profile-avatar{width:126px;height:126px}
+  .profile-hero h2{font-size:36px}
+  .profile-hero p{margin-top:3px;font-size:24px}
+  .profile-hero small{font-size:21px}
+  .soft-action-button{min-width:82px;min-height:46px;font-size:16px}
+}
+
+@media(max-width:600px){
+  .profile-hero{min-height:132px;padding:16px;gap:16px}
+  .profile-avatar{width:82px;height:82px}
+  .profile-hero h2{font-size:24px}
+  .profile-hero p{font-size:16px}
+  .profile-hero small{font-size:14px}
+}

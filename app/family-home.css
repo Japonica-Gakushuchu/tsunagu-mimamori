@@ -129,3 +129,28 @@ body:has(.family-home-app){margin:0;padding:0;background:#f5f7f8;color:#102440}
 .nav-settings i:after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:currentColor;transform:translate(-50%,-50%)}
 .family-bottom-nav a{min-width:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;color:#747f8e;text-decoration:none}.family-bottom-nav a:hover,.family-bottom-nav a.is-active{color:var(--navy)}
 .notification-button{text-decoration:none;color:var(--navy)}
+
+/* Reading scale for the expanded, family-shareable conversation details. */
+.conversation-summary-body{padding:8px 28px 30px}
+.conversation-summary-body dt{font-size:14px}
+.conversation-summary-body dd{margin-top:5px;font-size:18px}
+.conversation-summary-body h3{margin-top:24px;font-size:18px}
+.conversation-summary-body>p{font-size:17px;line-height:1.85}
+.topic-list{gap:9px}.topic-list li{padding:7px 12px;font-size:14px}
+.observation-note{padding:18px}.observation-note strong{font-size:15px}.observation-note p{font-size:16px;line-height:1.75}
+.conversation-summary-body .privacy-note{font-size:12px;line-height:1.7}
+
+@media(min-width:601px){
+  .conversation-summary-body{padding:12px 38px 38px}
+  .conversation-summary-body dl{margin-bottom:30px}
+  .conversation-summary-body dl>div{padding-top:24px}
+  .conversation-summary-body dt{font-size:18px}
+  .conversation-summary-body dd{font-size:27px;line-height:1.4}
+  .conversation-summary-body h3{margin-top:30px;font-size:25px}
+  .conversation-summary-body>p{font-size:22px;line-height:1.9}
+  .topic-list{gap:12px}.topic-list li{padding:9px 17px;font-size:19px}
+  .observation-note{margin-top:28px;padding:26px 30px}
+  .observation-note strong{font-size:19px}
+  .observation-note p{font-size:21px;line-height:1.8}
+  .conversation-summary-body .privacy-note{margin-top:26px;font-size:16px}
+}

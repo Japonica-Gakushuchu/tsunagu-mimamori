@@ -1,4 +1,4 @@
-import Link from "next/link";
+/* eslint-disable @next/next/no-html-link-for-pages -- Vercel serves these routes as generated static HTML. */
 import type { ReactNode } from "react";
 
 export type FamilyNavId = "home" | "records" | "profile" | "settings";
@@ -28,14 +28,14 @@ export function BrandMark() {
 export function FamilyHeader() {
   return (
     <header className="family-header">
-      <Link className="family-brand" href="/" aria-label="Tsunagu ホーム">
+      <a className="family-brand" href="/" aria-label="Tsunagu ホーム">
         <BrandMark />
         <strong>Tsunagu</strong>
-      </Link>
-      <Link className="notification-button" href="/records#notifications" aria-label="お知らせ">
+      </a>
+      <a className="notification-button" href="/records#notifications" aria-label="お知らせ">
         <span className="bell-icon" aria-hidden="true" />
         <span className="notification-dot" aria-hidden="true" />
-      </Link>
+      </a>
     </header>
   );
 }
@@ -45,7 +45,7 @@ export function FamilyBottomNavigation({ active }: { active: FamilyNavId }) {
     <nav className="family-bottom-nav" aria-label="メインメニュー">
       <div className="family-bottom-nav-inner">
         {familyNavigation.map((item) => (
-          <Link
+          <a
             href={item.href}
             key={item.id}
             className={active === item.id ? "is-active" : ""}
@@ -57,7 +57,7 @@ export function FamilyBottomNavigation({ active }: { active: FamilyNavId }) {
               {item.icon === "settings" ? "⚙" : null}
             </span>
             <small>{item.label}</small>
-          </Link>
+          </a>
         ))}
       </div>
     </nav>

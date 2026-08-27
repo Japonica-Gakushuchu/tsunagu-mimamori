@@ -32,7 +32,7 @@ import {
 
 async function familyMemorySources() {
   const [app, conversationData, memoryScreen, phone, readme] = await Promise.all([
-    readFile(new URL("../app/App.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/LegacyExperience.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/conversation-data.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/components/FamilyMemoryScreen.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/components/PhoneSimulator.tsx", import.meta.url), "utf8"),
@@ -66,7 +66,7 @@ async function voiceSources() {
     readFile(new URL("../app/components/VoicePersonalityScreen.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/voice-personality-data.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/components/PhoneSimulator.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../app/App.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/LegacyExperience.tsx", import.meta.url), "utf8"),
     readFile(new URL("../README.md", import.meta.url), "utf8"),
   ]);
   return { screen, data, phone, app, readme, product: `${screen}\n${data}\n${phone}\n${app}\n${readme}` };

@@ -1,0 +1,12 @@
+import type { Metadata } from "next";
+import { SettingsScreen } from "../components/family/SettingsScreen";
+
+export const metadata: Metadata = {
+  title: "設定｜Tsunagu",
+  description: "AI電話、会話スタイル、家族への共有範囲を本人に合わせて設定できます。",
+};
+
+export default function SettingsPage() {
+  return <SettingsScreen />;
+}
+

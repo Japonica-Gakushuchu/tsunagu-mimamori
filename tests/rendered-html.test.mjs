@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-async function render() {
+async function render(pathname = "/") {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
   const { default: worker } = await import(workerUrl.href);
 
   return worker.fetch(
-    new Request("http://localhost/", { headers: { accept: "text/html" } }),
+    new Request(`http://localhost${pathname}`, { headers: { accept: "text/html" } }),
     {
       ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) },
     },
@@ -16,101 +16,175 @@ async function render() {
   );
 }
 
-async function productSources() {
-  const [app, conversations, trust] = await Promise.all([
+async function familySources() {
+  const [app, mock, types] = await Promise.all([
     readFile(new URL("../app/App.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../app/conversation-data.ts", import.meta.url), "utf8"),
-    readFile(new URL("../app/components/MessageTrust.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/data/family-home.mock.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/types/family-care.ts", import.meta.url), "utf8"),
   ]);
-  return { app, conversations, trust, all: `${app}\n${conversations}\n${trust}` };
+  return { app, mock, types, all: `${app}\n${mock}\n${types}` };
 }
 
-test("server-renders the conversation-bridging product", async () => {
+test("server-renders the family reassurance home", async () => {
   const response = await render();
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
   assert.match(html, /<html[^>]*lang="ja"/i);
-  assert.match(html, /<title>[^<]*つなぐ便り[^<]*<\/title>/i);
-  assert.match(html, /電話に出るだけ|いつもの電話/);
-  assert.match(html, /家族Inbox/);
-  assert.match(html, /山田 和子/);
+  assert.match(html, /<title>[^<]*Tsunagu[^<]*<\/title>/i);
+  assert.match(html, /お母さん/);
+  assert.match(html, /今日[\s\S]{0,30}9:00[\s\S]{0,30}にAIとお話ししました/);
+  assert.match(html, /普段通りです/);
+  assert.match(html, /会話から、いつも通りの様子が見られました/);
 });
 
-test("exposes the conversation loop and AI operations surfaces", async () => {
+test("keeps the three-second hierarchy and source labels explicit", async () => {
   const response = await render();
   const html = await response.text();
 
   for (const label of [
-    "ホーム",
-    "家族Inbox",
-    "会話の進み具合",
-    "AI電話",
-    "次に話してほしい",
-    "Family Guidance",
-    "Family Memory",
-    "AIの判断と範囲",
-    "AI品質",
-    "信頼・設定",
+    "今日のハイライト",
+    "食事",
+    "外出",
+    "睡眠",
+    "気分",
+    "本人の会話より",
+    "AIによる観察",
+    "AIからの気づき",
+    "会話の要約を読む",
   ]) {
-    assert.match(html, new RegExp(label), `missing core experience: ${label}`);
+    assert.match(html, new RegExp(label), `missing family home content: ${label}`);
   }
 });
 
-test("supports all six demo scenarios and a complete conversation loop", async () => {
+test("exposes only the four family navigation destinations", async () => {
   const response = await render();
   const html = await response.text();
-  const { conversations } = await productSources();
 
-  for (const scenario of ["会話を完結", "共有しない", "家族ルール", "優先して知らせる", "AIが実行しない", "家族AIが育つ"]) {
-    assert.match(html, new RegExp(scenario), `missing demo scenario: ${scenario}`);
+  for (const label of ["ホーム", "記録", "プロフィール", "設定"]) {
+    assert.match(html, new RegExp(`>${label}<`), `missing navigation: ${label}`);
   }
 
-  for (const stage of [
-    "和子さんの気がかり",
-    "AIが意図を整理して質問",
-    "俊さんが回答",
-    "次回の電話で伝達予定",
-    "会話が完結",
-  ]) {
-    assert.match(conversations, new RegExp(stage), `missing timeline stage: ${stage}`);
-  }
-  assert.match(conversations, /家族へ共有することを確認済み/);
-  assert.match(conversations, /急ぎません/);
+  assert.doesNotMatch(html, /家族Inbox/);
+  assert.doesNotMatch(html, /AI品質/);
 });
 
-test("makes trust controls and privacy boundaries explicit", async () => {
-  const { trust } = await productSources();
+test("defines the future API contract and all three status levels", async () => {
+  const { types } = await familySources();
 
-  for (const requirement of [
-    "Google Calendar 連携済み",
-    "詳細をそのまま親へ伝えることはありません",
-    "家族へ共有",
-    "AIだけ記憶",
-    "共有しない",
-    "通話音声は保存しない",
-    "確認用に7日間だけ保存",
-    "2回続けて電話に出なかった",
-    "毎回同じ番号からお電話します",
-    "家族による事前登録済み",
+  for (const value of [
+    "normal",
+    "attention",
+    "urgent_review",
+    "conversation_summary",
+    "daily_state",
+    "baseline_changes",
+    "family_shareable_observations",
+    "last_call",
   ]) {
-    assert.match(trust, new RegExp(requirement), `missing trust requirement: ${requirement}`);
+    assert.match(types, new RegExp(value), `missing API contract field: ${value}`);
   }
-  assert.match(trust, /type="radio"/);
-  assert.match(trust, /type="checkbox"/);
-  assert.match(trust, /aria-live="polite"/);
 });
 
-test("states mock and non-medical limits without unsafe claims", async () => {
+test("states privacy and non-medical boundaries without diagnosis claims", async () => {
   const response = await render();
   const html = await response.text();
-  const { all } = await productSources();
+  const { all } = await familySources();
 
-  assert.match(all, /実際の電話発信|実際の電話/);
-  assert.match(`${html}\n${all}`, /医療診断/);
-  assert.match(all, /緊急通報/);
-  assert.doesNotMatch(all, /AIの精度[^\n]{0,30}(?:9[0-9]|100)%/i);
+  assert.match(html, /会話全文/);
+  assert.match(html, /医療診断/);
+  assert.match(html, /緊急通報/);
+  assert.doesNotMatch(all, /認知症の可能性/);
+  assert.doesNotMatch(all, /脳卒中の可能性/);
+  assert.doesNotMatch(all, /うつ病の兆候/);
   assert.doesNotMatch(all, /異常なし/);
-  assert.doesNotMatch(all, /病院へ行くべき/);
+});
+
+test("renders daily records and simple seven-day baseline changes", async () => {
+  const response = await render("/records");
+  assert.equal(response.status, 200);
+  const html = await response.text();
+
+  for (const label of [
+    "記録",
+    "お知らせ",
+    "今日の近況",
+    "確認してほしい変化",
+    "本人の普段と比較",
+    "発話量",
+    "少し減少",
+    "日ごとの記録",
+    "会話要約",
+    "AIからの気づき",
+  ]) {
+    assert.match(html, new RegExp(label), `missing records content: ${label}`);
+  }
+  assert.match(html, /最近7日間[\s\S]{0,20}の変化/);
+  assert.match(html, /8月27日/);
+  assert.match(html, /少し気になる変化/);
+});
+
+test("renders the profile while keeping AI-only memory contents private", async () => {
+  const response = await render("/profile");
+  assert.equal(response.status, 200);
+  const html = await response.text();
+
+  for (const label of [
+    "プロフィール",
+    "基本情報",
+    "家庭菜園",
+    "普段の生活",
+    "AIが覚えていること",
+    "家族にも共有されているMemory",
+    "AIだけが記憶している情報",
+    "内容は家族には表示されません",
+  ]) {
+    assert.match(html, new RegExp(label), `missing profile content: ${label}`);
+  }
+  assert.match(html, /3[\s\S]{0,20}件/);
+});
+
+test("renders usable call, AI personality, and privacy settings", async () => {
+  const response = await render("/settings");
+  assert.equal(response.status, 200);
+  const html = await response.text();
+
+  for (const label of [
+    "電話の設定",
+    "電話の頻度",
+    "出なかったとき",
+    "AIの設定",
+    "聞き上手",
+    "プライバシー設定",
+    "健康に関する一般的な話",
+    "個人的な悩み",
+    "家族への不満",
+    "金銭について",
+    "安全上重要な話",
+    "家族共有OK",
+    "AIのみ",
+    "本人確認後に共有",
+    "変更を保存",
+  ]) {
+    assert.match(html, new RegExp(label), `missing settings content: ${label}`);
+  }
+  assert.match(html, /type="radio"/);
+  assert.match(html, /<select/);
+});
+
+test("links all four family screens through the shared navigation", async () => {
+  for (const [pathname, currentLabel] of [
+    ["/", "ホーム"],
+    ["/records", "記録"],
+    ["/profile", "プロフィール"],
+    ["/settings", "設定"],
+  ]) {
+    const response = await render(pathname);
+    const html = await response.text();
+    assert.match(html, new RegExp(`href="${pathname}"[^>]*aria-current="page"`), `missing active navigation for ${currentLabel}`);
+    for (const href of ["/", "/records", "/profile", "/settings"]) {
+      assert.match(html, new RegExp(`href="${href}"`), `missing navigation href ${href}`);
+    }
+  }
 });

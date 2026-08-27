@@ -1,121 +1,186 @@
-"use client";
+import Image from "next/image";
+import { familyHomeMock } from "./data/family-home.mock";
+import { FamilyBottomNavigation, FamilyHeader } from "./components/family/FamilyChrome";
+import type {
+  CareStatus,
+  DailyStateKey,
+  DailyStateObservation,
+  ObservationSource,
+} from "./types/family-care";
 
-import { useEffect, useState } from "react";
-import { navItems, scenarioCards, type ResolutionStage, type ScenarioId, type ViewId } from "./conversation-data";
-import { InboxScreen, ResolutionHome, ThreadScreen } from "./components/ResolutionScreens";
-import { PhoneSimulator } from "./components/PhoneSimulator";
-import { MessageScreen, TrustSettings } from "./components/MessageTrust";
-import { DecisionTrustScreen, EvaluationScreen, FamilyGuidanceScreen } from "./components/OperationsScreens";
-import { FamilyMemoryScreen } from "./components/FamilyMemoryScreen";
-import { VoicePersonalityScreen } from "./components/VoicePersonalityScreen";
+const statusContent: Record<CareStatus, { label: string; eyebrow: string }> = {
+  normal: { label: "普段通りです", eyebrow: "今日の様子" },
+  attention: { label: "少し気になる変化", eyebrow: "今日の様子" },
+  urgent_review: { label: "確認してほしい変化", eyebrow: "今日の様子" },
+};
+
+const sourceLabels: Record<ObservationSource, string> = {
+  self_reported: "本人の会話より",
+  ai_observation: "AIによる観察",
+};
+
+function formatCallTime(value: string) {
+  const date = new Date(value);
+  return new Intl.DateTimeFormat("ja-JP", {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "Asia/Tokyo",
+  }).format(date);
+}
+
+function HighlightIcon({ itemKey }: { itemKey: DailyStateKey }) {
+  return (
+    <span className={`highlight-icon highlight-icon-${itemKey}`} aria-hidden="true">
+      {itemKey === "meal" ? <><i className="meal-fork" /><i className="meal-knife" /></> : null}
+      {itemKey === "outing" ? <><i className="walk-head" /><i className="walk-body" /><i className="walk-arm-left" /><i className="walk-arm-right" /><i className="walk-leg-left" /><i className="walk-leg-right" /></> : null}
+      {itemKey === "mood" ? "♥" : null}
+      {itemKey === "activity" ? "●" : null}
+      {itemKey === "physical_condition" ? "✚" : null}
+    </span>
+  );
+}
+
+function formatDuration(seconds: number) {
+  const minutes = Math.floor(seconds / 60);
+  const rest = seconds % 60;
+  return `${minutes}分${rest}秒`;
+}
+
+function StatusFace({ status }: { status: CareStatus }) {
+  return (
+    <span className={`status-face status-${status}`} aria-hidden="true">
+      <i className="status-eye status-eye-left" />
+      <i className="status-eye status-eye-right" />
+      <i className="status-mouth" />
+    </span>
+  );
+}
+
+function HighlightRow({
+  itemKey,
+  observation,
+}: {
+  itemKey: DailyStateKey;
+  observation: DailyStateObservation;
+}) {
+  return (
+    <article className="highlight-row">
+      <HighlightIcon itemKey={itemKey} />
+      <div className="highlight-copy">
+        <div className="highlight-heading">
+          <h3>{observation.label}</h3>
+          <span className={`source-tag source-${observation.source}`}>
+            {sourceLabels[observation.source]}
+          </span>
+        </div>
+        <p>{observation.summary}</p>
+      </div>
+      <span className="row-arrow" aria-hidden="true">›</span>
+    </article>
+  );
+}
 
 export default function App() {
-  const [view, setView] = useState<ViewId>("home");
-  const [scenarioId, setScenarioId] = useState<ScenarioId>("A");
-  const [stage, setStage] = useState<ResolutionStage>("new");
-  const [answer, setAnswer] = useState("ロボットの部品、本、交通費に使っているよ");
-  const [message, setMessage] = useState("今日は仕事で少し忙しいけど元気だよ");
-  const [memoryApproved, setMemoryApproved] = useState(false);
-  const [familyMessageCall, setFamilyMessageCall] = useState(false);
-
-  useEffect(() => {
-    const sync = () => {
-      const hash = window.location.hash.slice(1) as ViewId;
-      if (!hash) setView("home");
-      else if (navItems.some((item) => item.id === hash)) setView(hash);
-    };
-    sync();
-    window.addEventListener("popstate", sync);
-    return () => window.removeEventListener("popstate", sync);
-  }, []);
-
-  function navigate(next: ViewId) {
-    setView(next);
-    window.history.pushState({ view: next }, "", `#${next}`);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  function chooseScenario(id: ScenarioId) {
-    setFamilyMessageCall(false);
-    setScenarioId(id);
-    if (id === "A") navigate("home");
-    if (id !== "A") navigate("phone");
-  }
-
-  function restartResolution() {
-    setStage("new");
-    setAnswer("ロボットの部品、本、交通費に使っているよ");
-    setScenarioId("A");
-    navigate("phone");
-  }
+  const report = familyHomeMock;
+  const status = statusContent[report.status];
+  const highlightOrder: DailyStateKey[] = ["meal", "outing", "sleep", "mood"];
+  const insight = report.baseline_changes[0];
 
   return (
-    <div className="app-shell resolution-app">
-      <aside className="side-nav">
-        <button className="brand" onClick={() => navigate("home")} aria-label="つなぐ便り ホーム">
-          <span className="brand-symbol" aria-hidden="true">つ</span>
-          <span><strong>つなぐ便り</strong><small>家族の会話を、次へ</small></span>
-        </button>
-        <nav aria-label="メインメニュー">
-          {navItems.map((item) => (
-            <button key={item.id} className={`nav-item ${view === item.id ? "is-active" : ""}`} onClick={() => navigate(item.id)} aria-current={view === item.id ? "page" : undefined}>
-              <span aria-hidden="true">{item.icon}</span>{item.label}
-              {item.id === "inbox" && stage === "waiting" ? <b className="nav-count" aria-label="未回答1件">1</b> : null}
-            </button>
-          ))}
-        </nav>
-        <div className="side-person">
-          <span className="person-avatar" aria-hidden="true">和</span>
-          <span><strong>山田 和子</strong><small>祖母・78歳・千葉県</small></span>
-        </div>
-        <p className="side-foot">家族が事前登録した同じ番号から。実際の電話発信・通知は行いません。</p>
-      </aside>
+    <div className="family-home-app">
+      <FamilyHeader />
 
-      <div className="main-column">
-        <header className="mobile-header">
-          <button className="brand" onClick={() => navigate("home")} aria-label="つなぐ便り ホーム"><span className="brand-symbol">つ</span><strong>つなぐ便り</strong></button>
-          <span className="demo-badge">体験デモ</span>
-        </header>
-
-        <div className="scenario-bar resolution-scenario-bar">
-          <div className="scenario-intro"><span>6つのデモ</span><strong>AIが理解・確認・実行・学習する流れを体験</strong></div>
-          <div className="scenario-tabs four-tabs" role="group" aria-label="デモシナリオを選択">
-            {(Object.keys(scenarioCards) as ScenarioId[]).map((id) => (
-              <button key={id} className={`scenario-tab tone-${scenarioCards[id].tone} ${scenarioId === id ? "is-selected" : ""}`} onClick={() => chooseScenario(id)} aria-pressed={scenarioId === id}>
-                <b>{id}</b><span><strong>{scenarioCards[id].name}</strong><small>{scenarioCards[id].short}</small></span>
-              </button>
-            ))}
+      <main id="home" className="family-home-main">
+        <section className="person-status-card" aria-labelledby="today-person-name">
+          <div className="person-summary">
+            <Image className="mother-avatar" src="/mother-profile.jpg" width={76} height={76} alt="お母さんのプロフィール写真" priority />
+            <div>
+              <p className="relationship-label">見守り中</p>
+              <h1 id="today-person-name">{report.care_recipient.display_name}</h1>
+              <p>今日 {formatCallTime(report.last_call.called_at)} にAIとお話ししました</p>
+            </div>
           </div>
-        </div>
 
-        <span className="visually-hidden" role="status" aria-live="polite">{navItems.find((item) => item.id === view)?.label}を表示しました</span>
-        <main id="main-content" className="content resolution-content" aria-label="家族の会話・AIの声・運用設定">
-          {view === "home" && <ResolutionHome stage={stage} answer={answer} setAnswer={setAnswer} onStageChange={setStage} onNavigate={navigate} scenarioId={scenarioId} />}
-          {view === "inbox" && <InboxScreen stage={stage} answer={answer} setAnswer={setAnswer} onStageChange={setStage} onNavigate={navigate} scenarioId={scenarioId} />}
-          {view === "thread" && <ThreadScreen stage={stage} answer={answer} setAnswer={setAnswer} onStageChange={setStage} onNavigate={navigate} scenarioId={scenarioId} />}
-          {view === "phone" && <PhoneSimulator key={`${scenarioId}-${stage}-${memoryApproved}-${familyMessageCall}`} scenarioId={scenarioId} resolutionStage={stage} resolutionAnswer={answer} familyMessage={message} familyMessageMode={familyMessageCall} familyMemoryApproved={memoryApproved} onComplete={(nextStage, destination) => { setFamilyMessageCall(false); setStage(nextStage); navigate(destination); }} />}
-          {view === "message" && <MessageScreen message={message} setMessage={setMessage} onTryCall={() => { setFamilyMessageCall(true); navigate("phone"); }} />}
-          {view === "guidance" && <FamilyGuidanceScreen />}
-          {view === "memory" && <FamilyMemoryScreen memoryApproved={memoryApproved} onMemoryApprovalChange={setMemoryApproved} onTryPersonalizedCall={() => { setScenarioId("F"); navigate("phone"); }} />}
-          {view === "voice" && <VoicePersonalityScreen />}
-          {view === "decision" && <DecisionTrustScreen />}
-          {view === "evaluation" && <EvaluationScreen />}
-          {view === "settings" && <TrustSettings />}
-        </main>
+          <div className={`overall-status-panel status-${report.status}`}>
+            <StatusFace status={report.status} />
+            <div className="status-copy">
+              <span>{status.eyebrow}</span>
+              <h2>{status.label}</h2>
+              <p>{report.status_message}</p>
+            </div>
+          </div>
+        </section>
 
-        <footer className="app-footer">
-          <p>つなぐ便りは、家族間の会話を非同期につなぐ体験モックです。医療診断・救急対応・実電話発信は行いません。</p>
-          <button type="button" className="footer-reset" onClick={restartResolution}>Scenario Aを最初から試す</button>
-        </footer>
-      </div>
+        <section className="home-section highlight-card" aria-labelledby="today-highlights">
+          <div className="section-heading">
+            <div>
+              <span className="section-kicker">TODAY</span>
+              <h2 id="today-highlights">今日のハイライト</h2>
+            </div>
+            <span className="call-duration">会話 {formatDuration(report.last_call.duration_seconds)}</span>
+          </div>
 
-      <nav className="bottom-nav" aria-label="モバイルメニュー">
-        {navItems.filter((item) => ["home", "inbox", "phone", "message", "voice"].includes(item.id)).map((item) => (
-          <button key={item.id} className={view === item.id ? "is-active" : ""} onClick={() => navigate(item.id)} aria-current={view === item.id ? "page" : undefined}>
-            <span aria-hidden="true">{item.icon}</span><small>{item.label.replace("家族", "").replace("会話の進み具合", "進み具合").replace("次に話してほしい", "話題登録").replace("Voice Personality", "AIの声")}</small>
-          </button>
-        ))}
-      </nav>
+          <div className="highlight-list">
+            {highlightOrder.map((itemKey) => {
+              const observation = report.daily_state[itemKey];
+              return observation ? (
+                <HighlightRow key={itemKey} itemKey={itemKey} observation={observation} />
+              ) : null;
+            })}
+          </div>
+
+          {insight ? (
+          <aside className="ai-insight-card" aria-labelledby="ai-insight-title">
+            <div className="ai-insight-heading">
+              <span className="sparkle-icon" aria-hidden="true">✦</span>
+              <div>
+                <h2 id="ai-insight-title">AIからの気づき</h2>
+              </div>
+            </div>
+            <p>{insight.summary}</p>
+            <small>{insight.comparison_window}</small>
+          </aside>
+          ) : null}
+
+          <details className="conversation-summary-card">
+            <summary>
+              <span className="document-icon" aria-hidden="true"><i /><b /><b /></span>
+              <span>
+                <strong>会話の要約を読む</strong>
+                <small>家族に共有できる内容だけを表示します</small>
+              </span>
+              <span className="summary-arrow" aria-hidden="true">›</span>
+            </summary>
+            <div className="conversation-summary-body">
+              <dl>
+                <div>
+                  <dt>通話日時</dt>
+                  <dd>2026年8月27日 9:00</dd>
+                </div>
+                <div>
+                  <dt>会話時間</dt>
+                  <dd>{formatDuration(report.last_call.duration_seconds)}</dd>
+                </div>
+              </dl>
+              <h3>主な話題</h3>
+              <ul className="topic-list">
+                {report.conversation_topics.map((topic) => <li key={topic}>{topic}</li>)}
+              </ul>
+              <h3>共有可能な会話要約</h3>
+              <p>{report.conversation_summary}</p>
+              <div className="observation-note">
+                <strong>AIによる観察</strong>
+                <p>{report.family_shareable_observations[0]?.summary}</p>
+              </div>
+              <p className="privacy-note">会話全文や、本人が家族へ共有しないと決めた内容は表示しません。</p>
+            </div>
+          </details>
+        </section>
+
+        <p className="non-medical-note">Tsunaguは日々の会話から普段との変化をお伝えするサービスです。医療診断や緊急通報を行うものではありません。</p>
+      </main>
+
+      <FamilyBottomNavigation active="home" />
     </div>
   );
 }

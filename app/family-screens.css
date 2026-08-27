@@ -129,6 +129,35 @@
   .preview-row>b{font-size:27px}
 }
 
+@media(max-width:600px){
+  .family-subpage-app .family-header{height:calc(68px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top)}
+}
+
+@media(min-width:601px){
+  .profile-info-panel,.interests-panel,.routine-panel,.memory-panel{padding:22px 25px}
+  .profile-info-panel .panel-heading-row h2,
+  .interests-panel .panel-heading-row h2,
+  .routine-panel .panel-heading-row h2,
+  .memory-panel .panel-heading-row h2{font-size:28px}
+  .profile-info-list>div{min-height:68px}
+  .profile-info-list dt{font-size:19px}
+  .profile-info-list dt span{width:38px;height:38px}
+  .profile-info-list dd{font-size:18px}
+  .interest-group{margin-top:15px}
+  .interest-group ul{gap:10px}
+  .interest-group li{padding:9px 15px;font-size:19px}
+  .routine-list{margin-top:12px}
+  .routine-list li{min-height:60px;font-size:20px}
+  .shared-memory-block{margin-top:14px}
+  .shared-memory-block>span,.shared-memory-block ul{font-size:19px}
+  .shared-memory-block li+li{margin-top:7px}
+  .private-memory-row{min-height:84px;margin-top:16px;gap:14px}
+  .lock-mark{width:42px;height:42px}
+  .private-memory-row strong,.private-memory-row>b{font-size:19px}
+  .private-memory-row p,.memory-privacy-note{font-size:15px}
+  .memory-privacy-note{margin-top:10px}
+}
+
 /* Mobile proportions follow the supplied iPhone reference screens. */
 @media(max-width:600px){
   .family-subpage-app .family-header{height:68px}

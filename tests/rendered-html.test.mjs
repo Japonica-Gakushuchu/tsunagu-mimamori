@@ -39,6 +39,9 @@ test("server-renders the family reassurance home", async () => {
   assert.match(html, /会話から、いつも通りの様子が見られました/);
   assert.match(html, /src="\/mother-profile\.jpg"/);
   assert.doesNotMatch(html, /\/_next\/image\?url=/);
+  assert.match(html, /viewport-fit=cover/);
+  assert.match(html, /color-scheme:light/);
+  assert.match(html, /background-color:#f5f7f8/);
 });
 
 test("keeps the three-second hierarchy and source labels explicit", async () => {

@@ -33,7 +33,7 @@ export function FamilyHeader() {
         <strong>Tsunagu</strong>
       </a>
       <a className="notification-button" href="/records#notifications" aria-label="お知らせ">
-        <span className="bell-icon" aria-hidden="true" />
+        <span className="bell-icon" aria-hidden="true"><i /></span>
         <span className="notification-dot" aria-hidden="true" />
       </a>
     </header>

@@ -33,7 +33,12 @@ export function FamilyHeader() {
         <strong>Tsunagu</strong>
       </a>
       <a className="notification-button" href="/records#notifications" aria-label="お知らせ">
-        <span className="bell-icon" aria-hidden="true"><i /></span>
+        <span className="bell-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M18 9a6 6 0 0 0-12 0c0 4.7-1.8 6.3-3 8h18c-1.2-1.7-3-3.3-3-8Z" />
+            <path d="M10 21h4" />
+          </svg>
+        </span>
         <span className="notification-dot" aria-hidden="true" />
       </a>
     </header>

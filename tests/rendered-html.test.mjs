@@ -63,6 +63,19 @@ test("keeps the three-second hierarchy and source labels explicit", async () => 
   }
 });
 
+test("keeps attention status expressions legible on compact screens", async () => {
+  const css = await readFile(new URL("../app/family-home.css", import.meta.url), "utf8");
+
+  assert.match(
+    css,
+    /\.status-face\.status-attention \.status-mouth\{bottom:14px;width:30px;border-bottom-width:5px\}/,
+  );
+  assert.match(
+    css,
+    /\.status-face\.status-urgent_review \.status-mouth\{bottom:8px;width:30px;height:13px;border-top-width:5px\}/,
+  );
+});
+
 test("exposes only the four family navigation destinations", async () => {
   const response = await render();
   const html = await response.text();

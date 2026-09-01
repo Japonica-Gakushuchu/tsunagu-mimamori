@@ -1,17 +1,21 @@
+"use client";
+
 import Image from "next/image";
+import { useEffect, useState } from "react";
 import { familyHomeMock } from "./data/family-home.mock";
 import { FamilyBottomNavigation, FamilyHeader } from "./components/family/FamilyChrome";
 import type {
   CareStatus,
   DailyStateKey,
   DailyStateObservation,
+  FamilyHomePayload,
   ObservationSource,
 } from "./types/family-care";
 
 const statusContent: Record<CareStatus, { label: string; eyebrow: string }> = {
   normal: { label: "普段通りです", eyebrow: "今日の様子" },
   attention: { label: "少し気になる変化", eyebrow: "今日の様子" },
-  urgent_review: { label: "確認してほしい変化", eyebrow: "今日の様子" },
+  urgent_review: { label: "確認推奨", eyebrow: "今日の様子" },
 };
 
 const sourceLabels: Record<ObservationSource, string> = {
@@ -19,13 +23,29 @@ const sourceLabels: Record<ObservationSource, string> = {
   ai_observation: "AIによる観察",
 };
 
-function formatCallTime(value: string) {
+function formatCallDateTime(value: string) {
   const date = new Date(value);
   return new Intl.DateTimeFormat("ja-JP", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
     hour: "numeric",
     minute: "2-digit",
     timeZone: "Asia/Tokyo",
   }).format(date);
+}
+
+function isFamilyHomePayload(value: unknown): value is FamilyHomePayload {
+  if (!value || typeof value !== "object") return false;
+  const payload = value as Partial<FamilyHomePayload>;
+  return (
+    (payload.status === "normal" || payload.status === "attention" || payload.status === "urgent_review")
+    && typeof payload.status_message === "string"
+    && typeof payload.ai_insight === "string"
+    && typeof payload.conversation_summary === "string"
+    && !!payload.daily_state
+    && typeof payload.care_recipient?.display_name === "string"
+  );
 }
 
 function HighlightIcon({ itemKey }: { itemKey: DailyStateKey }) {
@@ -81,23 +101,62 @@ function HighlightRow({
 }
 
 export default function App() {
-  const report = familyHomeMock;
+  const [report, setReport] = useState<FamilyHomePayload>(familyHomeMock);
+  const [showFallbackNotice, setShowFallbackNotice] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadFamilyHome() {
+      try {
+        const response = await fetch("/api/family/home", {
+          cache: "no-store",
+          headers: { Accept: "application/json" },
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error(`Family home API returned HTTP ${response.status}`);
+
+        const payload: unknown = await response.json();
+        if (!isFamilyHomePayload(payload)) throw new Error("Family home API returned an invalid payload");
+
+        setReport(payload);
+        setShowFallbackNotice(false);
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+        setShowFallbackNotice(true);
+      }
+    }
+
+    void loadFamilyHome();
+    return () => controller.abort();
+  }, []);
+
   const status = statusContent[report.status];
   const highlightOrder: DailyStateKey[] = ["meal", "outing", "sleep", "mood"];
-  const insight = report.baseline_changes[0];
+  const insight = report.ai_insight || report.baseline_changes[0]?.summary;
 
   return (
     <div className="family-home-app">
       <FamilyHeader />
 
       <main id="home" className="family-home-main">
+        {showFallbackNotice ? (
+          <p className="data-source-notice" role="status">
+            最新データを取得できないため、確認用のデモ表示に切り替えています。
+          </p>
+        ) : null}
+
         <section className="person-status-card" aria-labelledby="today-person-name">
           <div className="person-summary">
             <Image className="mother-avatar" src="/mother-profile.jpg" width={76} height={76} alt="お母さんのプロフィール写真" priority unoptimized />
             <div>
               <p className="relationship-label">見守り中</p>
               <h1 id="today-person-name">{report.care_recipient.display_name}</h1>
-              <p>今日 {formatCallTime(report.last_call.called_at)} にAIとお話ししました</p>
+              <p>
+                {report.last_call
+                  ? `最終通話 ${formatCallDateTime(report.last_call.called_at)}`
+                  : "通話記録はまだありません"}
+              </p>
             </div>
           </div>
 
@@ -117,7 +176,9 @@ export default function App() {
               <span className="section-kicker">TODAY</span>
               <h2 id="today-highlights">今日のハイライト</h2>
             </div>
-            <span className="call-duration">会話 {formatDuration(report.last_call.duration_seconds)}</span>
+            {report.last_call ? (
+              <span className="call-duration">会話 {formatDuration(report.last_call.duration_seconds)}</span>
+            ) : null}
           </div>
 
           <div className="highlight-list">
@@ -137,8 +198,8 @@ export default function App() {
                 <h2 id="ai-insight-title">AIからの気づき</h2>
               </div>
             </div>
-            <p>{insight.summary}</p>
-            <small>{insight.comparison_window}</small>
+            <p>{insight}</p>
+            <small>{report.baseline_changes[0]?.comparison_window ?? "今日の会話から"}</small>
           </aside>
           ) : null}
 
@@ -155,23 +216,29 @@ export default function App() {
               <dl>
                 <div>
                   <dt>通話日時</dt>
-                  <dd>2026年8月27日 9:00</dd>
+                  <dd>{report.last_call ? formatCallDateTime(report.last_call.called_at) : "記録なし"}</dd>
                 </div>
                 <div>
                   <dt>会話時間</dt>
-                  <dd>{formatDuration(report.last_call.duration_seconds)}</dd>
+                  <dd>{report.last_call ? formatDuration(report.last_call.duration_seconds) : "記録なし"}</dd>
                 </div>
               </dl>
-              <h3>主な話題</h3>
-              <ul className="topic-list">
-                {report.conversation_topics.map((topic) => <li key={topic}>{topic}</li>)}
-              </ul>
+              {report.conversation_topics.length > 0 ? (
+                <>
+                  <h3>主な話題</h3>
+                  <ul className="topic-list">
+                    {report.conversation_topics.map((topic) => <li key={topic}>{topic}</li>)}
+                  </ul>
+                </>
+              ) : null}
               <h3>共有可能な会話要約</h3>
               <p>{report.conversation_summary}</p>
-              <div className="observation-note">
-                <strong>AIによる観察</strong>
-                <p>{report.family_shareable_observations[0]?.summary}</p>
-              </div>
+              {report.family_shareable_observations[0] ? (
+                <div className="observation-note">
+                  <strong>AIによる観察</strong>
+                  <p>{report.family_shareable_observations[0].summary}</p>
+                </div>
+              ) : null}
               <p className="privacy-note">会話全文や、本人が家族へ共有しないと決めた内容は表示しません。</p>
             </div>
           </details>

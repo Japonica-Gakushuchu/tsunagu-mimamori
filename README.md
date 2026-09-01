@@ -8,6 +8,71 @@
 
 > このモックから実際の電話、録音、SMS、通知、カレンダー接続は行われません。医療診断や緊急通報を行うサービスではありません。
 
+## Family Home Supabase MVP
+
+Home画面の「今日の様子」は、ブラウザから同一originの `GET /api/family/home` を取得し、サーバー側APIがSupabase REST APIを読む構成です。SupabaseのSecretはAPI routeだけで使用し、client bundleへは渡しません。認証を接続するまでのMVPでは、個人情報を含まない固定demo IDを環境変数で指定します。
+
+```text
+Family Home → GET /api/family/home → Supabase
+```
+
+### 環境変数
+
+`.env.local` がまだない場合だけ `.env.example` をコピーし、すでにある場合は下記の変数を追記します。既存の環境変数を上書きしないでください。
+
+- `SUPABASE_URL`: Supabase Project URL
+- `SUPABASE_SECRET_KEY`: server専用の現行Secret key
+- `SUPABASE_SERVICE_ROLE_KEY`: legacy service role keyを使う場合のみ設定
+- `DEMO_ELDERLY_USER_ID`: `supabase/seed.sql` のdemo user ID
+- `DEMO_FAMILY_ID`: `public_trends` を取得するfamily ID
+
+`SUPABASE_SECRET_KEY` と `SUPABASE_SERVICE_ROLE_KEY` はどちらか一方だけを設定します。いずれも `NEXT_PUBLIC_` を付けず、Vercelなどのserver-side環境変数として管理してください。
+
+### Observation保存とfamily単位trend集計
+
+`POST /api/internal/observations` は `observation.created.v1` の構造化Observationを受け取り、Supabaseの `observation` テーブルへ `source_event_id` 単位で冪等upsertします。保存後はDB triggerが同じ `family_id` の直近30日を再集計し、本文を含まない集計結果を `public_trends` へ保存します。
+
+認証にはserver間専用の `OBSERVATION_INGEST_KEY` を使用します。Bearer token、Supabase Secretともにブラウザへ渡さず、`NEXT_PUBLIC_` を付けないでください。
+
+```http
+POST /api/internal/observations
+Authorization: Bearer <OBSERVATION_INGEST_KEY>
+Content-Type: application/json
+
+{
+  "event_id": "call-session-id:outing:1",
+  "event_version": "observation.created.v1",
+  "family_id": "00000000-0000-4000-8000-000000000010",
+  "person_id": "00000000-0000-4000-8000-000000000011",
+  "conversation_id": "00000000-0000-4000-8000-000000000002",
+  "category": "outing",
+  "source": "self_reported",
+  "summary": "午前中に近所へ買い物",
+  "observed_at": "2026-09-01T03:00:00.000Z"
+}
+```
+
+`family_id` と `person_id` の組み合わせはDBの複合外部キーで検証されます。Transcript、raw audio、未知フィールドはこのAPIでは受け付けません。`public_trends.direction`はObservation件数の変化方向であり、健康状態や良し悪しの診断ではありません。
+
+productionのfamily/personは、同じBearer認証を使う `POST /api/internal/family-persons` で冪等provisionできます。内部では1つのDB関数でfamilyとpersonを同一transactionに保存します。
+
+### DBとseed
+
+schemaは `supabase/migrations/`、確認データは `supabase/seed.sql` にあります。Supabase CLIで対象projectをlinkした後、development / staging環境へ適用します。
+
+```bash
+supabase db push --dry-run --include-seed
+supabase db push --include-seed
+```
+
+### ローカル確認
+
+```bash
+npm run dev
+```
+
+`/api/family/home` が200を返すとHomeがSupabaseデータへ切り替わります。APIまたはSupabaseが利用できない場合は、画面を停止させず、取得できなかった旨を表示して確認用demoデータへフォールバックします。
+
 ## Product Concept
 
 中心にあるのは見守りレポートではなく、家族の間に残った「未完了の会話」です。AIは会話から気がかりを見つけ、本人の許可を取り、家族へ質問し、回答を保持し、次回の電話で元の本人へ返します。回答を返して本人が安心するところまでを **Conversation Resolution** として運用します。

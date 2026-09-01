@@ -1,0 +1,274 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+const validObservation = {
+  event_id: "call-session-1:outing:1",
+  event_version: "observation.created.v1",
+  family_id: "00000000-0000-4000-8000-000000000010",
+  person_id: "00000000-0000-4000-8000-000000000011",
+  conversation_id: "00000000-0000-4000-8000-000000000002",
+  category: "outing",
+  source: "self_reported",
+  summary: "午前中に近所へ買い物",
+  observed_at: "2026-09-01T03:00:00.000Z",
+};
+
+async function apiRequest({ authorization = "Bearer test-ingest-key", body = validObservation } = {}) {
+  const workerUrl = new URL("../dist/server/index.js", import.meta.url);
+  workerUrl.searchParams.set("observation-api-test", `${process.pid}-${Date.now()}-${Math.random()}`);
+  const { default: worker } = await import(workerUrl.href);
+  return worker.fetch(
+    new Request("http://localhost/api/internal/observations", {
+      method: "POST",
+      headers: {
+        accept: "application/json",
+        authorization,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify(body),
+    }),
+    { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
+    { waitUntil() {}, passThroughOnException() {} },
+  );
+}
+
+async function familyPersonRequest({
+  authorization = "Bearer test-ingest-key",
+  body = {
+    family_id: validObservation.family_id,
+    family_display_name: "デモ家族",
+    person_id: validObservation.person_id,
+    person_display_name: "お母さん",
+  },
+} = {}) {
+  const workerUrl = new URL("../dist/server/index.js", import.meta.url);
+  workerUrl.searchParams.set("family-person-api-test", `${process.pid}-${Date.now()}-${Math.random()}`);
+  const { default: worker } = await import(workerUrl.href);
+  return worker.fetch(
+    new Request("http://localhost/api/internal/family-persons", {
+      method: "POST",
+      headers: {
+        accept: "application/json",
+        authorization,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify(body),
+    }),
+    { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
+    { waitUntil() {}, passThroughOnException() {} },
+  );
+}
+
+function snapshotEnvironment() {
+  return {
+    url: process.env.SUPABASE_URL,
+    secret: process.env.SUPABASE_SECRET_KEY,
+    serviceRole: process.env.SUPABASE_SERVICE_ROLE_KEY,
+    ingestKey: process.env.OBSERVATION_INGEST_KEY,
+  };
+}
+
+function restoreEnvironment(snapshot) {
+  restoreEnv("SUPABASE_URL", snapshot.url);
+  restoreEnv("SUPABASE_SECRET_KEY", snapshot.secret);
+  restoreEnv("SUPABASE_SERVICE_ROLE_KEY", snapshot.serviceRole);
+  restoreEnv("OBSERVATION_INGEST_KEY", snapshot.ingestKey);
+}
+
+test("POST /api/internal/observations stores a structured observation by family and person", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalEnv = snapshotEnvironment();
+  let storedRequest;
+
+  process.env.SUPABASE_URL = "https://supabase.example";
+  process.env.SUPABASE_SECRET_KEY = "test-server-secret";
+  process.env.OBSERVATION_INGEST_KEY = "test-ingest-key";
+  delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+  globalThis.fetch = async (input, init) => {
+    storedRequest = { url: new URL(String(input)), init };
+    return new Response(null, { status: 201 });
+  };
+
+  try {
+    const response = await apiRequest();
+    assert.equal(response.status, 201);
+    assert.deepEqual(await response.json(), { stored: true });
+
+    assert.equal(storedRequest.url.pathname, "/rest/v1/observation");
+    assert.equal(storedRequest.url.searchParams.get("on_conflict"), "source_event_id");
+    assert.equal(storedRequest.init.method, "POST");
+    const headers = new Headers(storedRequest.init.headers);
+    assert.equal(headers.get("apikey"), "test-server-secret");
+    assert.equal(headers.get("prefer"), "resolution=merge-duplicates,return=minimal");
+    assert.equal(headers.has("authorization"), false);
+
+    const storedBody = JSON.parse(storedRequest.init.body);
+    assert.equal(storedBody.source_event_id, validObservation.event_id);
+    assert.equal(storedBody.family_id, validObservation.family_id);
+    assert.equal(storedBody.person_id, validObservation.person_id);
+    assert.equal(storedBody.category, "outing");
+    assert.equal(storedBody.summary, validObservation.summary);
+    assert.equal("transcript" in storedBody, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+    restoreEnvironment(originalEnv);
+  }
+});
+
+test("POST /api/internal/observations rejects an invalid ingest credential", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalEnv = snapshotEnvironment();
+  process.env.OBSERVATION_INGEST_KEY = "test-ingest-key";
+  globalThis.fetch = async () => {
+    throw new Error("Supabase must not be called");
+  };
+
+  try {
+    const response = await apiRequest({ authorization: "Bearer wrong-key" });
+    assert.equal(response.status, 401);
+    assert.equal((await response.json()).error.code, "observation_unauthorized");
+  } finally {
+    globalThis.fetch = originalFetch;
+    restoreEnvironment(originalEnv);
+  }
+});
+
+test("POST /api/internal/observations rejects transcript and other unknown fields", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalEnv = snapshotEnvironment();
+  process.env.OBSERVATION_INGEST_KEY = "test-ingest-key";
+  globalThis.fetch = async () => {
+    throw new Error("Supabase must not be called");
+  };
+
+  try {
+    const response = await apiRequest({
+      body: { ...validObservation, transcript: "保存してはいけない本文" },
+    });
+    assert.equal(response.status, 400);
+    const payload = await response.json();
+    assert.equal(payload.error.code, "observation_invalid");
+    assert.doesNotMatch(JSON.stringify(payload), /保存してはいけない本文/);
+  } finally {
+    globalThis.fetch = originalFetch;
+    restoreEnvironment(originalEnv);
+  }
+});
+
+test("POST /api/internal/observations rejects cross-contract identifiers before persistence", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalEnv = snapshotEnvironment();
+  process.env.OBSERVATION_INGEST_KEY = "test-ingest-key";
+  globalThis.fetch = async () => {
+    throw new Error("Supabase must not be called");
+  };
+
+  try {
+    const response = await apiRequest({
+      body: { ...validObservation, family_id: "not-a-uuid" },
+    });
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).error.code, "observation_invalid");
+  } finally {
+    globalThis.fetch = originalFetch;
+    restoreEnvironment(originalEnv);
+  }
+});
+
+test("POST /api/internal/family-persons provisions a family and person atomically", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalEnv = snapshotEnvironment();
+  let storedRequest;
+  process.env.SUPABASE_URL = "https://supabase.example";
+  process.env.SUPABASE_SECRET_KEY = "test-server-secret";
+  process.env.OBSERVATION_INGEST_KEY = "test-ingest-key";
+  globalThis.fetch = async (input, init) => {
+    storedRequest = { url: new URL(String(input)), init };
+    return Response.json([{ family_id: validObservation.family_id, person_id: validObservation.person_id }]);
+  };
+
+  try {
+    const response = await familyPersonRequest();
+    assert.equal(response.status, 201);
+    assert.deepEqual(await response.json(), { stored: true });
+    assert.equal(storedRequest.url.pathname, "/rest/v1/rpc/provision_family_person");
+    const storedBody = JSON.parse(storedRequest.init.body);
+    assert.equal(storedBody.target_family_id, validObservation.family_id);
+    assert.equal(storedBody.target_person_id, validObservation.person_id);
+    assert.equal(storedBody.target_elderly_user_id, null);
+    const headers = new Headers(storedRequest.init.headers);
+    assert.equal(headers.get("apikey"), "test-server-secret");
+  } finally {
+    globalThis.fetch = originalFetch;
+    restoreEnvironment(originalEnv);
+  }
+});
+
+test("POST /api/internal/family-persons rejects unknown fields without persistence", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalEnv = snapshotEnvironment();
+  process.env.OBSERVATION_INGEST_KEY = "test-ingest-key";
+  globalThis.fetch = async () => {
+    throw new Error("Supabase must not be called");
+  };
+
+  try {
+    const response = await familyPersonRequest({
+      body: {
+        family_id: validObservation.family_id,
+        family_display_name: "デモ家族",
+        person_id: validObservation.person_id,
+        person_display_name: "お母さん",
+        transcript: "保存しない",
+      },
+    });
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).error.code, "family_person_invalid");
+  } finally {
+    globalThis.fetch = originalFetch;
+    restoreEnvironment(originalEnv);
+  }
+});
+
+test("observation migration enforces family isolation and refreshes public trends", async () => {
+  const migrationUrl = new URL(
+    "../supabase/migrations/20260901000000_add_observations_and_public_trends.sql",
+    import.meta.url,
+  );
+  const migration = await readFile(migrationUrl, "utf8");
+
+  assert.match(migration, /create table public\.family\s*\(/i);
+  assert.match(migration, /create table public\.person\s*\(/i);
+  assert.match(migration, /create table public\.observation\s*\(/i);
+  assert.match(migration, /create table public\.public_trends\s*\(/i);
+  assert.match(migration, /create or replace function public\.provision_family_person/i);
+  assert.match(
+    migration,
+    /foreign key \(person_id, family_id\)[\s\S]*references public\.person\(id, family_id\)/i,
+  );
+  assert.match(
+    migration,
+    /revoke execute on function public\.provision_family_person[\s\S]*from public, anon, authenticated/i,
+  );
+  assert.match(migration, /alter table public\.observation enable row level security/i);
+  assert.match(migration, /alter table public\.public_trends enable row level security/i);
+  assert.match(migration, /create trigger observation_validate_conversation_ownership/i);
+  assert.match(migration, /conversation does not belong to the supplied family and person/i);
+  assert.match(migration, /create trigger observation_refresh_public_trends/i);
+  assert.match(migration, /perform public\.refresh_public_trends\(new\.family_id, 30\)/i);
+  assert.match(
+    migration,
+    /revoke execute on function public\.refresh_public_trends\(uuid, integer\)[\s\S]*from public, anon, authenticated/i,
+  );
+
+  const publicTrendsDefinition = migration.match(
+    /create table public\.public_trends[\s\S]*?\n\);/i,
+  )?.[0] ?? "";
+  assert.doesNotMatch(publicTrendsDefinition, /summary|transcript|raw_audio/i);
+});
+
+function restoreEnv(name, value) {
+  if (value === undefined) delete process.env[name];
+  else process.env[name] = value;
+}

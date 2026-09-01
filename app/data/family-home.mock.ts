@@ -3,6 +3,7 @@ import type { FamilyHomePayload } from "../types/family-care";
 export const familyHomeMock: FamilyHomePayload = {
   status: "normal",
   status_message: "会話から、いつも通りの様子が見られました。",
+  ai_insight: "今日は普段通りの様子です。庭の手入れについて明るく話していました。",
   conversation_summary:
     "昨夜はよく眠れ、朝食もしっかり食べたと話していました。午前中は庭の手入れをして、会話中も明るく落ち着いた様子でした。",
   conversation_topics: ["朝ごはん", "庭の手入れ", "週末の買い物"],
@@ -57,4 +58,3 @@ export const familyHomeMock: FamilyHomePayload = {
     avatar_initial: "母",
   },
 };
-

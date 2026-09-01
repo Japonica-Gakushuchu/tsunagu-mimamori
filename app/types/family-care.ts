@@ -46,12 +46,13 @@ export type CareRecipient = {
 export type FamilyHomePayload = {
   status: CareStatus;
   status_message: string;
+  ai_insight: string;
   conversation_summary: string;
   conversation_topics: string[];
   daily_state: Record<DailyStateKey, DailyStateObservation | null>;
   baseline_changes: BaselineChange[];
   family_shareable_observations: FamilyShareableObservation[];
-  last_call: LastCall;
+  last_call: LastCall | null;
   care_recipient: CareRecipient;
 };
 

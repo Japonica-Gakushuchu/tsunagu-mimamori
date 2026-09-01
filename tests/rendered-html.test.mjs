@@ -34,7 +34,7 @@ test("server-renders the family reassurance home", async () => {
   assert.match(html, /<html[^>]*lang="ja"/i);
   assert.match(html, /<title>[^<]*Tsunagu[^<]*<\/title>/i);
   assert.match(html, /お母さん/);
-  assert.match(html, /今日[\s\S]{0,30}9:00[\s\S]{0,30}にAIとお話ししました/);
+  assert.match(html, /最終通話[\s\S]{0,40}2026年8月27日[\s\S]{0,20}9:00/);
   assert.match(html, /普段通りです/);
   assert.match(html, /会話から、いつも通りの様子が見られました/);
   assert.match(html, /src="\/mother-profile\.jpg"/);
@@ -82,6 +82,7 @@ test("defines the future API contract and all three status levels", async () => 
     "normal",
     "attention",
     "urgent_review",
+    "ai_insight",
     "conversation_summary",
     "daily_state",
     "baseline_changes",
@@ -90,6 +91,14 @@ test("defines the future API contract and all three status levels", async () => 
   ]) {
     assert.match(types, new RegExp(value), `missing API contract field: ${value}`);
   }
+});
+
+test("loads the family home API and keeps a non-crashing fallback", async () => {
+  const { app } = await familySources();
+  assert.match(app, /fetch\("\/api\/family\/home"/);
+  assert.match(app, /setReport\(payload\)/);
+  assert.match(app, /setShowFallbackNotice\(true\)/);
+  assert.match(app, /確認用のデモ表示に切り替えています/);
 });
 
 test("states privacy and non-medical boundaries without diagnosis claims", async () => {

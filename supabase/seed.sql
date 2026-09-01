@@ -49,6 +49,8 @@ insert into public.daily_state (
   sleep_status,
   outing_status,
   mood_status,
+  activity_status,
+  physical_condition_status,
   ai_insight,
   family_summary
 )
@@ -62,6 +64,8 @@ values (
   '昨夜はよく眠れたとのこと',
   '午前中に近所へ買い物',
   '落ち着いていて会話も普段通り',
+  '庭の手入れなど普段通り活動している',
+  '体調は普段通りとのこと',
   '今日は普段通りの様子です。午前中に買い物へ出かけたと話していました。',
   '食事・睡眠・外出とも大きな変化はありませんでした。'
 )
@@ -73,6 +77,8 @@ on conflict (id) do update set
   sleep_status = excluded.sleep_status,
   outing_status = excluded.outing_status,
   mood_status = excluded.mood_status,
+  activity_status = excluded.activity_status,
+  physical_condition_status = excluded.physical_condition_status,
   ai_insight = excluded.ai_insight,
   family_summary = excluded.family_summary;
 

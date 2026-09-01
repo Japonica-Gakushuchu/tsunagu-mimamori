@@ -23,6 +23,8 @@ const sourceLabels: Record<ObservationSource, string> = {
   ai_observation: "AIによる観察",
 };
 
+const FAMILY_HOME_REFRESH_INTERVAL_MS = 5_000;
+
 function formatCallDateTime(value: string) {
   const date = new Date(value);
   return new Intl.DateTimeFormat("ja-JP", {
@@ -128,11 +130,32 @@ export default function App() {
     }
 
     void loadFamilyHome();
-    return () => controller.abort();
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === "visible") void loadFamilyHome();
+    }, FAMILY_HOME_REFRESH_INTERVAL_MS);
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") void loadFamilyHome();
+    };
+    window.addEventListener("focus", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+
+    return () => {
+      controller.abort();
+      window.clearInterval(interval);
+      window.removeEventListener("focus", refreshWhenVisible);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
   }, []);
 
   const status = statusContent[report.status];
-  const highlightOrder: DailyStateKey[] = ["meal", "outing", "sleep", "mood"];
+  const highlightOrder: DailyStateKey[] = [
+    "meal",
+    "outing",
+    "sleep",
+    "mood",
+    "activity",
+    "physical_condition",
+  ];
   const insight = report.ai_insight || report.baseline_changes[0]?.summary;
 
   return (

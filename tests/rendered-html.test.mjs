@@ -96,6 +96,9 @@ test("defines the future API contract and all three status levels", async () => 
 test("loads the family home API and keeps a non-crashing fallback", async () => {
   const { app } = await familySources();
   assert.match(app, /fetch\("\/api\/family\/home"/);
+  assert.match(app, /FAMILY_HOME_REFRESH_INTERVAL_MS = 5_000/);
+  assert.match(app, /window\.setInterval/);
+  assert.match(app, /visibilitychange/);
   assert.match(app, /setReport\(payload\)/);
   assert.match(app, /setShowFallbackNotice\(true\)/);
   assert.match(app, /確認用のデモ表示に切り替えています/);

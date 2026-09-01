@@ -38,6 +38,8 @@ function responseForTable(table) {
       sleep_status: "昨夜はよく眠れたとのこと",
       outing_status: "午前中に近所へ買い物",
       mood_status: "落ち着いていて会話も普段通り",
+      activity_status: "午後に庭の手入れをしたとのこと",
+      physical_condition_status: "体調は普段通りとのこと",
       ai_insight: "今日は普段通りの様子です。",
       family_summary: "大きな変化はありませんでした。",
     }];
@@ -93,6 +95,8 @@ test("GET /api/family/home returns the Supabase-backed family payload", async ()
     assert.equal(payload.daily_state.outing.summary, "午前中に近所へ買い物");
     assert.equal(payload.daily_state.sleep.summary, "昨夜はよく眠れたとのこと");
     assert.equal(payload.daily_state.mood.summary, "落ち着いていて会話も普段通り");
+    assert.equal(payload.daily_state.activity.summary, "午後に庭の手入れをしたとのこと");
+    assert.equal(payload.daily_state.physical_condition.summary, "体調は普段通りとのこと");
     assert.equal(payload.ai_insight, "今日は普段通りの様子です。");
     assert.equal(payload.conversation_summary, "今日の会話要約");
     assert.match(payload.baseline_changes.at(-1).summary, /記録回数が増えています/);

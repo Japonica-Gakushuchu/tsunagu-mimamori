@@ -36,6 +36,8 @@ type DailyStateRow = {
   sleep_status: string;
   outing_status: string;
   mood_status: string;
+  activity_status?: string;
+  physical_condition_status?: string;
   ai_insight: string;
   family_summary: string;
 };
@@ -151,6 +153,31 @@ async function selectRows<T>(
   return rows as T[];
 }
 
+async function selectDailyStateRows(
+  config: FamilyHomeConfig,
+  elderlyUserFilter: string,
+  fetchImpl: typeof fetch,
+) {
+  const commonQuery = {
+    elderly_user_id: elderlyUserFilter,
+    order: "observed_at.desc",
+    limit: "1",
+  };
+  try {
+    return await selectRows<DailyStateRow>(config, "daily_state", {
+      select: "id,conversation_id,observed_at,overall_status,meal_status,sleep_status,outing_status,mood_status,activity_status,physical_condition_status,ai_insight,family_summary",
+      ...commonQuery,
+    }, fetchImpl);
+  } catch {
+    // A main-branch deploy can precede the database migration. Keep the existing
+    // Home payload available until the additive columns are applied.
+    return selectRows<DailyStateRow>(config, "daily_state", {
+      select: "id,conversation_id,observed_at,overall_status,meal_status,sleep_status,outing_status,mood_status,ai_insight,family_summary",
+      ...commonQuery,
+    }, fetchImpl);
+  }
+}
+
 function callDuration(conversation: ConversationRow | undefined) {
   if (!conversation?.ended_at) return 0;
   const duration = Math.floor(
@@ -194,12 +221,7 @@ export async function getFamilyHome(
       order: "started_at.desc",
       limit: "1",
     }, fetchImpl),
-    selectRows<DailyStateRow>(config, "daily_state", {
-      select: "id,conversation_id,observed_at,overall_status,meal_status,sleep_status,outing_status,mood_status,ai_insight,family_summary",
-      elderly_user_id: elderlyUserFilter,
-      order: "observed_at.desc",
-      limit: "1",
-    }, fetchImpl),
+    selectDailyStateRows(config, elderlyUserFilter, fetchImpl),
     selectRows<PublicTrendRow>(config, "public_trends", {
       select: "id,category,window_days,observation_count,direction",
       family_id: `eq.${config.demoFamilyId}`,
@@ -230,8 +252,22 @@ export async function getFamilyHome(
     mood: todayState
       ? observation("気分", todayState.mood_status, "ai_observation", todayState.observed_at)
       : null,
-    activity: null,
-    physical_condition: null,
+    activity: todayState
+      ? observation(
+          "活動",
+          todayState.activity_status ?? "",
+          "self_reported",
+          todayState.observed_at,
+        )
+      : null,
+    physical_condition: todayState
+      ? observation(
+          "体調",
+          todayState.physical_condition_status ?? "",
+          "self_reported",
+          todayState.observed_at,
+        )
+      : null,
   };
 
   const status = todayState ? statusForFrontend(todayState.overall_status) : "normal";

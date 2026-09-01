@@ -56,6 +56,27 @@ Content-Type: application/json
 
 productionのfamily/personは、同じBearer認証を使う `POST /api/internal/family-persons` で冪等provisionできます。内部では1つのDB関数でfamilyとpersonを同一transactionに保存します。
 
+### 通話結果とHome画面の自動更新
+
+`POST /api/internal/call-results` はVoice Agentの通話後解析から
+`call.result.v1` を受け取ります。DB関数が `family_id + person_id` と
+`elderly_user_id` の所有関係を検証してから、同じ通話IDの `conversation` と
+`daily_state` を1 transactionで冪等upsertします。Transcript、根拠発話、
+未知フィールドは受け付けません。
+
+```text
+Twilio From / To
+  → Voice Agentの電話番号・人物マップ
+  → POST /api/internal/call-results
+  → conversation + daily_state
+  → GET /api/family/home
+  → Home画面（5秒間隔、focus復帰時にも再取得）
+```
+
+これにより最終通話日時、通話時間、会話要約、今日のハイライト、状態、
+AIからの気づきが同じ人物の最新通話へ更新されます。Activityと体調も
+`daily_state` の表示対象です。
+
 ### DBとseed
 
 schemaは `supabase/migrations/`、確認データは `supabase/seed.sql` にあります。Supabase CLIで対象projectをlinkした後、development / staging環境へ適用します。

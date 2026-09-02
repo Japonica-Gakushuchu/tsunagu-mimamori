@@ -1,5 +1,9 @@
 import { isBearerAuthorized } from "../../../lib/internal-api-auth.js";
 import {
+  BoundedJsonRequestError,
+  readBoundedJson,
+} from "../../../lib/bounded-json-request.js";
+import {
   InternalFamilyCareSettingsConfigurationError,
   InternalFamilyCareSettingsStoreError,
   InternalFamilyCareSettingsValidationError,
@@ -9,6 +13,8 @@ import {
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+const MAXIMUM_REQUEST_BYTES = 2_048;
 
 function errorResponse(status: number, code: string) {
   return Response.json(
@@ -22,7 +28,9 @@ export async function POST(request: Request) {
     return errorResponse(401, "family_care_settings_unauthorized");
   }
   try {
-    const subject = parseInternalFamilyCareSettingsInput(await request.json());
+    const subject = parseInternalFamilyCareSettingsInput(
+      await readBoundedJson(request, MAXIMUM_REQUEST_BYTES),
+    );
     const settings = await readInternalFamilyCareSettings({
       supabaseUrl: process.env.SUPABASE_URL ?? "",
       supabaseSecretKey:
@@ -35,8 +43,12 @@ export async function POST(request: Request) {
       headers: { "Cache-Control": "private, no-store" },
     });
   } catch (error) {
+    if (error instanceof BoundedJsonRequestError && error.reason === "too_large") {
+      return errorResponse(413, "family_care_settings_payload_too_large");
+    }
     if (
       error instanceof InternalFamilyCareSettingsValidationError
+      || error instanceof BoundedJsonRequestError
       || error instanceof SyntaxError
     ) {
       return errorResponse(400, "family_care_settings_invalid");

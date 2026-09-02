@@ -5,6 +5,7 @@ import test from "node:test";
 const familyA = "00000000-0000-4000-8000-0000000000a2";
 const personA = "00000000-0000-4000-8000-0000000000a3";
 const personB = "00000000-0000-4000-8000-0000000000b3";
+const ingestKey = "test-ingest-key-that-is-at-least-32";
 
 const row = {
   call_frequency: "週3回",
@@ -23,7 +24,7 @@ const row = {
 };
 
 async function apiRequest({
-  authorization = "Bearer test-ingest-key",
+  authorization = `Bearer ${ingestKey}`,
   body = { family_id: familyA, person_id: personA },
 } = {}) {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
@@ -62,7 +63,7 @@ function setupEnvironment(fetchImpl) {
   };
   process.env.SUPABASE_URL = "https://supabase.example";
   process.env.SUPABASE_SECRET_KEY = "test-server-secret";
-  process.env.OBSERVATION_INGEST_KEY = "test-ingest-key";
+  process.env.OBSERVATION_INGEST_KEY = ingestKey;
   delete process.env.SUPABASE_SERVICE_ROLE_KEY;
   globalThis.fetch = fetchImpl;
   return () => {
@@ -163,6 +164,27 @@ test("internal care settings rejects extra selectors and malformed upstream valu
     assert.equal(malformed.status, 503);
     assert.equal((await malformed.json()).error.code, "family_care_settings_unavailable");
     assert.equal(calls, 1);
+  } finally {
+    restore();
+  }
+});
+
+test("internal care settings rejects an oversized body before storage", async () => {
+  let calls = 0;
+  const restore = setupEnvironment(async () => {
+    calls += 1;
+    return Response.json([row]);
+  });
+  try {
+    const response = await apiRequest({
+      body: `{"padding":"${"x".repeat(2_100)}"}`,
+    });
+    assert.equal(response.status, 413);
+    assert.equal(
+      (await response.json()).error.code,
+      "family_care_settings_payload_too_large",
+    );
+    assert.equal(calls, 0);
   } finally {
     restore();
   }

@@ -65,7 +65,7 @@ export type DailyRecord = {
   conversation_topics: string[];
   daily_state: Partial<Record<DailyStateKey, DailyStateObservation>>;
   baseline_changes: BaselineChange[];
-  last_call: LastCall;
+  last_call: LastCall | null;
 };
 
 export type TrendState = "stable" | "slightly_decreased" | "increased" | "insufficient";
@@ -79,6 +79,11 @@ export type LongTermTrend = {
 };
 
 export type FamilyRecordsPayload = {
+  range: {
+    from: string;
+    to: string;
+    time_zone: "Asia/Tokyo";
+  };
   period_label: string;
   records: DailyRecord[];
   trends: LongTermTrend[];

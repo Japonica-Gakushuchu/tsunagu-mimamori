@@ -1,6 +1,6 @@
 # MIMORIA（ミモリア）
 
-> 家族側アプリの刷新方針は [MIMORIA 家族側アプリ UI/UX設計](docs/family-app-ui.md) を参照してください。ホーム、記録、プロフィール、設定の4画面をモックデータで実装しています。
+> 家族側アプリの刷新方針は [MIMORIA 家族側アプリ UI/UX設計](docs/family-app-ui.md) を参照してください。ホームと記録は認証済みのSupabase実データへ接続済みで、プロフィールと設定は現在モックです。
 
 「MIMORIA」は、離れて暮らす家族の会話をAIが預かり、次の電話へ運び、返事まで届けるインタラクティブモックです。
 
@@ -15,6 +15,20 @@ Home画面の「今日の様子」は、Googleログイン後にブラウザか�
 ```text
 Family Home → GET /api/family/home → auth user → family_account → person → elderly_user → Supabase
 ```
+
+記録画面も同じ所有関係を使い、`GET /api/family/records?month=YYYY-MM` から
+対象personの `daily_state`・`conversation`・`observation` だけを取得します。
+任意の日付範囲は `from=YYYY-MM-DD&to=YYYY-MM-DD`（両端を含む、最大93日）で
+指定でき、日付境界は `Asia/Tokyo` として扱います。clientがfamily/person/elderly IDを
+送っても対象の切替には使用せず、常にログイン中の `auth.users.id` から解決します。
+
+```text
+Records → GET /api/family/records → auth user → resolve_family_home_target
+        → person-scoped observations + elderly-scoped daily states/conversations
+```
+
+記録画面は200応答の実データだけを表示します。未ログイン、未割当、空の期間、
+通信障害を別々に表示し、固定モックへ切り替える本番フォールバックはありません。
 
 ### 環境変数
 

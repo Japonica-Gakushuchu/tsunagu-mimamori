@@ -199,28 +199,23 @@ test("states privacy and non-medical boundaries without diagnosis claims", async
   assert.doesNotMatch(all, /異常なし/);
 });
 
-test("renders daily records and simple seven-day baseline changes", async () => {
+test("server-renders a privacy-safe records loading state without mock family data", async () => {
   const response = await render("/records");
   assert.equal(response.status, 200);
   const html = await response.text();
 
   for (const label of [
     "記録",
-    "お知らせ",
-    "今日の近況",
-    "確認してほしい変化",
-    "本人の普段と比較",
-    "発話量",
-    "少し減少",
-    "日ごとの記録",
-    "会話要約",
-    "AIからの気づき",
+    "記録を読み込んでいます",
+    "ログイン中のご家族に登録された記録を確認しています",
+    "表示する月と日付",
+    "前の月",
+    "次の月",
   ]) {
     assert.match(html, new RegExp(label), `missing records content: ${label}`);
   }
-  assert.match(html, /最近7日間[\s\S]{0,20}の変化/);
-  assert.match(html, /8月27日/);
-  assert.match(html, /少し気になる変化/);
+  assert.doesNotMatch(html, /朝ごはんをしっかり食べた/);
+  assert.doesNotMatch(html, /庭の手入れについて明るく/);
 });
 
 test("renders the profile while keeping AI-only memory contents private", async () => {

@@ -47,25 +47,8 @@ function RecordObservation({ item }: { item: DailyStateObservation }) {
 }
 
 export function RecordsScreen() {
- const data = familyRecordsMock;
+  const data = familyRecordsMock;
 
-function getWeekDays() {
-  const today = new Date();
-  const days = [];
-
-  for (let i = -3; i <= 3; i++) {
-    const date = new Date(today);
-    date.setDate(today.getDate() + i);
-
-    days.push({
-      day: date.getDate(),
-      weekday: ["日", "月", "火", "水", "木", "金", "土"][date.getDay()],
-      date,
-    });
-  }
-
-  return days;
-} 
   return (
     <FamilyScreenShell
       active="records"
@@ -73,7 +56,7 @@ function getWeekDays() {
       title="記録"
       description="その日の会話と、普段からの小さな変化を日付ごとに確認できます。"
     >
-      ><section className="calendar-strip" aria-label="今週の選択日">
+      <section className="calendar-strip" aria-label="今週の選択日">
   <div className="calendar-month">
     <button type="button" aria-label="前の週">‹</button>
 

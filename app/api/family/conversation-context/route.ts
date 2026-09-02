@@ -3,6 +3,7 @@ import {
   createFamilyConversationContext,
   FamilyConversationContextError,
   listFamilyConversationContexts,
+  listRecentFamilyConversationContextResponses,
 } from "../../../lib/family-conversation-context-service.js";
 import { authenticateSupabaseRequest } from "../../../lib/supabase-request-auth.js";
 
@@ -26,7 +27,11 @@ function errorMessage(code: string) {
     case "invalid_context_content":
       return "1〜160文字で入力してください。";
     case "invalid_context_id":
-      return "削除する内容を確認してください。";
+      return "終了する話題を確認してください。";
+    case "invalid_context_usage_mode":
+      return "話題の種類を確認してください。";
+    case "invalid_context_expiration":
+      return "期限の日付を確認してください。";
     case "context_limit_reached":
       return "登録できる内容は5件までです。";
     case "context_not_found":
@@ -69,9 +74,12 @@ export async function GET(request: Request) {
   const user = await authenticatedUser(request);
   if (user instanceof Response) return user;
   try {
-    const items = await listFamilyConversationContexts(serviceConfig(), user.id);
+    const [items, recentResponses] = await Promise.all([
+      listFamilyConversationContexts(serviceConfig(), user.id),
+      listRecentFamilyConversationContextResponses(serviceConfig(), user.id),
+    ]);
     return Response.json(
-      { items },
+      { items, recent_responses: recentResponses },
       { status: 200, headers: { "Cache-Control": "private, no-store" } },
     );
   } catch (error) {

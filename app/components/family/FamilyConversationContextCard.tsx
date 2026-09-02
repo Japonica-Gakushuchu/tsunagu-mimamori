@@ -5,6 +5,8 @@ import { getSupabaseBrowserClient } from "../../lib/supabase-browser";
 import type {
   FamilyConversationContext,
   FamilyConversationContextList,
+  FamilyConversationContextResponse,
+  FamilyConversationContextUsageMode,
 } from "../../types/family-conversation-context";
 
 const ENDPOINT = "/api/family/conversation-context";
@@ -30,40 +32,108 @@ function isContext(value: unknown): value is FamilyConversationContext {
   return typeof item.id === "string"
     && typeof item.content === "string"
     && item.status === "active"
+    && (item.usage_mode === "one_time" || item.usage_mode === "ongoing")
+    && (item.expires_at === null || typeof item.expires_at === "string")
+    && (item.last_discussed_at === null || typeof item.last_discussed_at === "string")
     && typeof item.created_at === "string"
-    && typeof item.updated_at === "string";
+    && typeof item.updated_at === "string"
+    && (
+      item.latest_response === null
+      || (
+        typeof item.latest_response === "object"
+        && typeof item.latest_response.summary === "string"
+        && typeof item.latest_response.conversation_at === "string"
+      )
+    );
+}
+
+function tokyoDateInputValue(value = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Tokyo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(value);
+}
+
+function formatExpirationDate(value: string) {
+  return new Intl.DateTimeFormat("ja-JP", {
+    timeZone: "Asia/Tokyo",
+    month: "long",
+    day: "numeric",
+  }).format(new Date(value));
 }
 
 function isContextList(value: unknown): value is FamilyConversationContextList {
   if (!value || typeof value !== "object") return false;
   const list = value as Partial<FamilyConversationContextList>;
-  return Array.isArray(list.items) && list.items.every(isContext);
+  return Array.isArray(list.items)
+    && list.items.every(isContext)
+    && Array.isArray(list.recent_responses)
+    && list.recent_responses.every(isRecentResponse);
+}
+
+function isRecentResponse(value: unknown): value is FamilyConversationContextResponse {
+  if (!value || typeof value !== "object") return false;
+  const item = value as Partial<FamilyConversationContextResponse>;
+  return typeof item.id === "string"
+    && typeof item.content === "string"
+    && item.status === "archived"
+    && typeof item.archived_at === "string"
+    && typeof item.latest_response === "object"
+    && item.latest_response !== null
+    && typeof item.latest_response.summary === "string"
+    && typeof item.latest_response.conversation_at === "string";
 }
 
 export function FamilyConversationContextCard() {
   const [items, setItems] = useState<FamilyConversationContext[]>([]);
+  const [recentResponses, setRecentResponses] =
+    useState<FamilyConversationContextResponse[]>([]);
   const [content, setContent] = useState("");
+  const [usageMode, setUsageMode] =
+    useState<FamilyConversationContextUsageMode>("one_time");
+  const [hasExpiry, setHasExpiry] = useState(false);
+  const [expiresOn, setExpiresOn] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [endingId, setEndingId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
-    void authorizedRequest({ signal: controller.signal })
-      .then(async (response) => {
+    async function load() {
+      try {
+        const response = await authorizedRequest({ signal: controller.signal });
         if (!response.ok) throw new Error("load_failed");
         const value: unknown = await response.json();
         if (!isContextList(value)) throw new Error("invalid_response");
         setItems(value.items);
-      })
-      .catch((error: unknown) => {
+        setRecentResponses(value.recent_responses);
+        setErrorMessage("");
+      } catch (error: unknown) {
         if (error instanceof DOMException && error.name === "AbortError") return;
         setErrorMessage("保存済みの内容を取得できませんでした。時間をおいて再度お試しください。");
-      })
-      .finally(() => setLoading(false));
-    return () => controller.abort();
+      } finally {
+        setLoading(false);
+      }
+    }
+    void load();
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === "visible") void load();
+    }, 5_000);
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") void load();
+    };
+    window.addEventListener("focus", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    return () => {
+      controller.abort();
+      window.clearInterval(interval);
+      window.removeEventListener("focus", refreshWhenVisible);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
   }, []);
 
   const normalizedContent = content.trim();
@@ -72,7 +142,13 @@ export function FamilyConversationContextCard() {
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!normalizedContent || characterCount > MAX_LENGTH || atLimit || saving) return;
+    if (
+      !normalizedContent
+      || characterCount > MAX_LENGTH
+      || (hasExpiry && !expiresOn)
+      || atLimit
+      || saving
+    ) return;
     setSaving(true);
     setFeedback("");
     setErrorMessage("");
@@ -80,7 +156,11 @@ export function FamilyConversationContextCard() {
       const response = await authorizedRequest({
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: normalizedContent }),
+        body: JSON.stringify({
+          content: normalizedContent,
+          usage_mode: usageMode,
+          expires_at: hasExpiry ? expiresOn : null,
+        }),
       });
       const value: unknown = await response.json();
       if (!response.ok || !value || typeof value !== "object" || !isContext((value as { item?: unknown }).item)) {
@@ -88,6 +168,9 @@ export function FamilyConversationContextCard() {
       }
       setItems((current) => [(value as { item: FamilyConversationContext }).item, ...current]);
       setContent("");
+      setUsageMode("one_time");
+      setHasExpiry(false);
+      setExpiresOn("");
       setFeedback("MIMORIAに伝えました");
     } catch {
       setErrorMessage("保存できませんでした。入力内容を確認して再度お試しください。");
@@ -96,9 +179,9 @@ export function FamilyConversationContextCard() {
     }
   }
 
-  async function remove(id: string) {
-    if (deletingId) return;
-    setDeletingId(id);
+  async function endTopic(id: string) {
+    if (endingId) return;
+    setEndingId(id);
     setFeedback("");
     setErrorMessage("");
     try {
@@ -107,13 +190,13 @@ export function FamilyConversationContextCard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id }),
       });
-      if (!response.ok) throw new Error("delete_failed");
+      if (!response.ok) throw new Error("end_failed");
       setItems((current) => current.filter((item) => item.id !== id));
-      setFeedback("登録した内容を削除しました");
+      setFeedback("この話題を終了しました");
     } catch {
-      setErrorMessage("削除できませんでした。時間をおいて再度お試しください。");
+      setErrorMessage("話題を終了できませんでした。時間をおいて再度お試しください。");
     } finally {
-      setDeletingId(null);
+      setEndingId(null);
     }
   }
 
@@ -144,12 +227,66 @@ export function FamilyConversationContextCard() {
             setErrorMessage("");
           }}
         />
+        <fieldset className="family-context-usage-mode" disabled={atLimit || saving}>
+          <legend>この話題は</legend>
+          <label>
+            <input
+              type="radio"
+              name="family-context-usage-mode"
+              value="one_time"
+              checked={usageMode === "one_time"}
+              onChange={() => setUsageMode("one_time")}
+            />
+            一度話したら完了
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="family-context-usage-mode"
+              value="ongoing"
+              checked={usageMode === "ongoing"}
+              onChange={() => setUsageMode("ongoing")}
+            />
+            しばらく覚えておく
+          </label>
+        </fieldset>
+        <div className="family-context-expiration">
+          <span className="family-context-expiration-label">期限</span>
+          <label className="family-context-no-expiry">
+            <input
+              type="checkbox"
+              checked={!hasExpiry}
+              disabled={atLimit || saving}
+              onChange={(event) => {
+                const withoutExpiry = event.target.checked;
+                setHasExpiry(!withoutExpiry);
+                setExpiresOn(withoutExpiry ? "" : tokyoDateInputValue());
+              }}
+            />
+            期限なし
+          </label>
+          <input
+            aria-label="期限の日付"
+            type="date"
+            min={tokyoDateInputValue()}
+            value={expiresOn}
+            disabled={!hasExpiry || atLimit || saving}
+            required={hasExpiry}
+            onChange={(event) => setExpiresOn(event.target.value)}
+          />
+        </div>
         <div className="family-context-form-footer">
           <span>{characterCount}/{MAX_LENGTH}文字</span>
           <button
             className="family-context-save"
             type="submit"
-            disabled={!normalizedContent || characterCount > MAX_LENGTH || atLimit || saving}
+            disabled={
+              !normalizedContent
+              || characterCount > MAX_LENGTH
+              || (hasExpiry && !expiresOn)
+              || atLimit
+              || saving
+            }
           >
             {saving ? "保存中…" : "MIMORIAに伝える"}
           </button>
@@ -159,7 +296,7 @@ export function FamilyConversationContextCard() {
       <div className="family-context-feedback" aria-live="polite" role="status">
         {feedback ? <p className="family-context-success">{feedback}</p> : null}
         {errorMessage ? <p className="family-context-error">{errorMessage}</p> : null}
-        {atLimit ? <p>現在有効な話題は5件まで登録できます。追加する場合は1件削除してください。</p> : null}
+        {atLimit ? <p>現在有効な話題は5件まで登録できます。追加する場合は1件終了してください。</p> : null}
       </div>
 
       <div className="family-context-list" aria-busy={loading}>
@@ -173,17 +310,56 @@ export function FamilyConversationContextCard() {
         ) : null}
         {items.map((item) => (
           <article className="family-context-item" key={item.id}>
-            <p>{item.content}</p>
+            <div className="family-context-item-copy">
+              <span>あなたから</span>
+              <p>「{item.content}」</p>
+              <div className="family-context-lifecycle">
+                <span>
+                  {item.usage_mode === "one_time"
+                    ? "一度話したら完了"
+                    : "しばらく覚えておく"}
+                </span>
+                <span>
+                  {item.expires_at
+                    ? `期限：${formatExpirationDate(item.expires_at)}`
+                    : "期限なし"}
+                </span>
+              </div>
+              {item.latest_response ? (
+                <div className="family-context-response">
+                  <span>MIMORIAとの会話で・本人の反応</span>
+                  <p>{item.latest_response.summary}</p>
+                </div>
+              ) : null}
+            </div>
             <button
               type="button"
-              disabled={deletingId === item.id}
-              onClick={() => void remove(item.id)}
+              disabled={endingId === item.id}
+              onClick={() => void endTopic(item.id)}
             >
-              {deletingId === item.id ? "削除中…" : "削除"}
+              {endingId === item.id ? "終了中…" : "この話題を終了"}
             </button>
           </article>
         ))}
       </div>
+
+      {recentResponses.length > 0 ? (
+        <div className="family-context-list family-context-response-history">
+          <h3>最近の本人の反応</h3>
+          {recentResponses.map((item) => (
+            <article className="family-context-item" key={`response-${item.id}`}>
+              <div className="family-context-item-copy">
+                <span>あなたから</span>
+                <p>「{item.content}」</p>
+                <div className="family-context-response">
+                  <span>MIMORIAとの会話で・本人の反応</span>
+                  <p>{item.latest_response.summary}</p>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : null}
     </section>
   );
 }

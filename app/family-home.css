@@ -198,3 +198,12 @@ body:has(.family-home-app){margin:0;padding:0;background:#f5f7f8;color:#102440}
 .mimoria-logo-callback{width:220px;height:52px}
 .mimoria-logo-callback img{left:-23px;top:-47px;width:265px}
 @media(max-width:600px){.mimoria-logo-header{width:180px;height:42px}.mimoria-logo-header img{left:-19px;top:-38px;width:216px}}
+
+/* A response is a short family-facing summary, never Transcript evidence. */
+.family-context-item-copy{min-width:0;flex:1}
+.family-context-item-copy>span{display:block;margin-bottom:3px;color:var(--green-dark);font-size:10px;font-weight:850;letter-spacing:.08em}
+.family-context-response{margin-top:12px;padding:12px 13px;border-left:3px solid var(--blue);border-radius:0 12px 12px 0;background:var(--blue-soft)}
+.family-context-response>span{display:block;margin-bottom:4px;color:var(--blue);font-size:10px;font-weight:850}
+.family-context-response p{color:#203653;font-weight:700;line-height:1.65}
+.family-context-usage-mode{margin:14px 0 0;padding:0;border:0}.family-context-usage-mode legend,.family-context-expiration-label{margin-bottom:7px;color:var(--navy);font-size:12px;font-weight:800}.family-context-usage-mode label{display:inline-flex;align-items:center;gap:6px;margin-right:18px;color:#40504a;font-size:13px;cursor:pointer}.family-context-usage-mode input,.family-context-no-expiry input{accent-color:var(--green)}.family-context-expiration{margin-top:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.family-context-expiration-label{margin:0}.family-context-no-expiry{display:inline-flex;align-items:center;gap:6px;color:#40504a;font-size:13px;cursor:pointer}.family-context-expiration input[type=date]{min-height:40px;padding:7px 10px;border:1px solid #c9d9d0;border-radius:10px;background:#fff;color:var(--navy);font:inherit;font-size:13px}.family-context-expiration input[type=date]:disabled{background:#f2f5f3;color:#98a19d}.family-context-lifecycle{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.family-context-lifecycle span{padding:4px 8px;border-radius:999px;background:var(--green-soft);color:var(--green-dark);font-size:10px;font-weight:750}
+@media(max-width:600px){.family-context-usage-mode label{display:flex;margin:8px 0 0}.family-context-expiration{gap:9px}.family-context-item>button{max-width:88px;white-space:normal}}

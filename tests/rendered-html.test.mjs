@@ -58,6 +58,16 @@ test("renders a dedicated Google registration and login screen", async () => {
   assert.match(html, /Googleのパスワードは保存しません/);
 });
 
+test("renders the unlinked authenticated PoC validation view without conversation text", async () => {
+  const response = await render("/internal/poc-validation");
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /MIMORIA PoC Validation/);
+  assert.match(html, /独自の楽しさスコアも算出しません/);
+  assert.match(html, /検証データを読み込んでいます/);
+  assert.doesNotMatch(html, /private raw utterance/);
+});
+
 test("renders a safe OAuth callback waiting screen", async () => {
   const response = await render("/auth/callback?next=%2Frecords");
   assert.equal(response.status, 200);
@@ -157,6 +167,24 @@ test("loads the family home API and fails closed without demo data", async () =>
   assert.match(app, /家族情報は表示していません/);
   assert.doesNotMatch(app, /familyHomeMock/);
   assert.doesNotMatch(app, /確認用のデモ表示に切り替えています/);
+});
+
+test("shows only existing Family Context responses in the Step 1 card", async () => {
+  const component = await readFile(
+    new URL("../app/components/family/FamilyConversationContextCard.tsx", import.meta.url),
+    "utf8",
+  );
+  const css = await readFile(new URL("../app/family-home.css", import.meta.url), "utf8");
+
+  assert.match(component, /item\.latest_response\s*\?/);
+  assert.match(component, /あなたから/);
+  assert.match(component, /MIMORIAとの会話で・本人の反応/);
+  assert.match(component, /この話題を終了/);
+  assert.match(component, /item\.usage_mode === "one_time"/);
+  assert.match(component, /item\.expires_at/);
+  assert.doesNotMatch(component, />削除</);
+  assert.doesNotMatch(component, /MIMORIAが伝えました/);
+  assert.match(css, /\.family-context-response/);
 });
 
 test("states privacy and non-medical boundaries without diagnosis claims", async () => {

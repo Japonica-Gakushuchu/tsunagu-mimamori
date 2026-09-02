@@ -224,3 +224,10 @@
   .profile-hero p{font-size:16px}
   .profile-hero small{font-size:14px}
 }
+
+/* Unlinked, authenticated PoC validation route. It intentionally contains no transcript. */
+.poc-validation-panel{padding:18px}.poc-privacy-note{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:1.55}
+.poc-metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.poc-metric-grid article{padding:13px;border:1px solid var(--line);border-radius:12px;background:#fbfcfc}.poc-metric-grid small{display:block;color:var(--muted);font-size:12px}.poc-metric-grid strong{display:block;margin-top:3px;color:var(--navy);font-size:22px}
+.poc-contact-preference{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:var(--green-soft);color:var(--green-dark);font-weight:800}.poc-contact-preference.is-paused_by_user{background:#fff0ec;color:#95513f}
+.poc-call-list{margin-top:22px}.poc-call-list h2{font-size:19px}.poc-call-list article{padding:13px 0;border-top:1px solid var(--line)}.poc-call-list article>div{display:flex;justify-content:space-between;gap:8px}.poc-call-list article span{color:var(--muted);font-size:13px}.poc-call-list ul{margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px;list-style:none}.poc-call-list li{padding:4px 8px;border-radius:999px;background:#f2f5f8;color:#46566a;font-size:12px}
+@media(min-width:601px){.poc-metric-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.poc-validation-panel{padding:28px}}

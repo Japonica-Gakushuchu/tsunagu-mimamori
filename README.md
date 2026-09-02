@@ -106,7 +106,7 @@ Homeの「MIMORIAに伝えてほしいこと」は、ログイン中の家族が
 ```text
 Family App
   → GET /api/family/conversation-context
-  → POST /api/family/conversation-context { content }
+  → POST /api/family/conversation-context { content, usage_mode, expires_at }
   → DELETE /api/family/conversation-context { id }
   → server-side Supabase RPC
   → family_conversation_context
@@ -114,7 +114,7 @@ Family App
 
 クライアントは `family_id` を送信しません。APIがSupabase access tokenを検証し、
 `family_account.auth_user_id` から対象familyを決定します。別familyのIDを指定した
-削除は存在しないIDと同じ404になり、active一覧にも他familyの内容は混ざりません。
+終了操作は存在しないIDと同じ404になり、active一覧にも他familyの内容は混ざりません。
 このテーブルはPrivate Family Context専用で、Transcriptおよび `public_trends` とは
 分離されています。
 
@@ -137,8 +137,66 @@ on conflict (auth_user_id) do update set
 割り当てる更新は失敗します。未割当・不整合時、Home APIは403
 `family_account_not_found` を返し、画面には登録案内だけを表示します。
 
-次のStepではGatewayのサーバー認証用エンドポイントを追加し、同じactive context取得境界を
-再利用します。Step 1ではGateway、Realtime Prompt、通話処理には接続していません。
+### Family Conversation Context（Step 2）
+
+Voice Gatewayは、電話番号から解決済みの `family_id + person_id` を使い、Realtime
+session開始前に次の内部APIからactive contextを取得します。
+
+```text
+POST /api/internal/family-conversation-context
+Authorization: Bearer <OBSERVATION_INGEST_KEY>
+{ "family_id": "...", "person_id": "..." }
+```
+
+`family_id` は公開query parameterでは受け付けません。内部APIとDB関数の両方で
+`person_id` が対象familyに属することを検証し、active最大5件のみを返します。
+Context本文はPrivateデータのままで、Transcript、UX Metrics、`public_trends` へは
+保存・転送しません。Gateway側では1.5秒・retryなしで取得し、失敗時はContextなしで
+通話を開始します。
+
+### Family Conversation Context Response（Step 4）
+
+Voice Gatewayは通話開始時に実際に渡したContextスナップショットとTranscriptを
+Post-call Analysisへ渡し、明確な本人の反応だけを短い家族向けSummaryへ変換します。
+
+```text
+conversation.transcript.ready.v1（call-start Context snapshotを含む）
+  → conservative Structured Output + context_id allowlist validation
+  → POST /api/internal/family-context-interactions
+  → family_context_interactions（conversation_id + context_idでupsert）
+  → GET /api/family/conversation-context
+  → Step 1カードの「MIMORIAとの会話で・本人の反応」
+```
+
+内部APIはTranscript、evidence、本人の原発話を受け付けず、100文字以内のSummaryだけを
+保存します。本人が非共有意思を示した通話、未知の `context_id`、医療推論を含むSummary、
+関連が確認できない会話は保存しません。このPrivateテーブルは `public_trends` の集計対象外です。
+Contextをarchiveするとactiveカードからは非表示になります。本人の共有可能な反応が保存された
+one-time Contextは「最近の本人の反応」履歴に残り、interactionレコードも物理削除されません
+（Context自体を物理削除した場合だけFK cascadeで削除されます）。
+
+### Family Conversation Context Lifecycle（Step 5）
+
+各Contextは `usage_mode = one_time | ongoing`、任意の `expires_at`、soft archive用の
+`archived_at`、会話で最後に扱った `last_discussed_at` を持ちます。Family Appの日付入力は
+その日の23:59:59.999（Asia/Tokyo）まで有効なUTC timestampへ変換します。Family Appと
+Voice用のactive RPCはどちらも、次の条件をDB queryで満たす行だけを返します。
+
+```sql
+status = 'active'
+and (expires_at is null or expires_at > now())
+```
+
+`family_context_interactions` の保存RPCは、interactionのupsertに成功した後で
+`last_discussed_at` を更新します。DB上の `usage_mode` が `one_time` で、`discussed` と
+本人の反応（または保守的に検証された明示拒否）が確認できた場合だけ、同じtransaction内で
+`status = 'archived'` と `archived_at = now()` を設定します。`ongoing` は自動終了しません。
+同じconversation/contextのretryはinteractionをupsertし、すでに終了済みのContextはno-opです。
+
+`20260902110000_scope_family_context_by_person.sql` は
+`20260902100000_add_family_account_care_target.sql` が追加する
+`resolve_family_home_target(uuid)` に依存します。必ずtimestamp順に適用し、未割当または曖昧な
+既存Contextは管理者がpersonを確認するまでVoice・家族画面のどちらにも返しません。
 
 ### DBとseed
 

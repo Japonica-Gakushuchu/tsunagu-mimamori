@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { familyHomeMock } from "./data/family-home.mock";
+import { FamilyConversationContextCard } from "./components/family/FamilyConversationContextCard";
 import { FamilyBottomNavigation, FamilyHeader } from "./components/family/FamilyChrome";
 import { getSupabaseBrowserClient } from "./lib/supabase-browser";
 import type {
@@ -201,6 +202,8 @@ export default function App() {
             </div>
           </div>
         </section>
+
+        <FamilyConversationContextCard />
 
         <section className="home-section highlight-card" aria-labelledby="today-highlights">
           <div className="section-heading">

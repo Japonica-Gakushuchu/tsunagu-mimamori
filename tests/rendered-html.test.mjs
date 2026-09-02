@@ -39,6 +39,11 @@ test("server-renders the family reassurance home", async () => {
   assert.match(html, /最終通話[\s\S]{0,40}2026年8月27日[\s\S]{0,20}9:00/);
   assert.match(html, /普段通りです/);
   assert.match(html, /会話から、いつも通りの様子が見られました/);
+  assert.match(html, /MIMORIAに伝えてほしいこと/);
+  assert.match(html, /次の会話で、自然な話題として使います。/);
+  assert.match(html, /例：今週末、孫の水泳大会があります/);
+  assert.match(html, /MIMORIAに伝える/);
+  assert.match(html, /保存済みの内容/);
   assert.match(html, /src="\/mother-profile\.jpg"/);
   assert.doesNotMatch(html, /\/_next\/image\?url=/);
   assert.match(html, /viewport-fit=cover/);

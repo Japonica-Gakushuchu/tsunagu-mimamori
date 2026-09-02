@@ -97,6 +97,40 @@ Twilio From / To
 AIからの気づきが同じ人物の最新通話へ更新されます。Activityと体調も
 `daily_state` の表示対象です。
 
+### Family Conversation Context（Step 1）
+
+Homeの「MIMORIAに伝えてほしいこと」は、ログイン中の家族が次回の会話で
+自然に使ってほしい話題を最大5件、各160文字まで登録できます。
+
+```text
+Family App
+  → GET /api/family/conversation-context
+  → POST /api/family/conversation-context { content }
+  → DELETE /api/family/conversation-context { id }
+  → server-side Supabase RPC
+  → family_conversation_context
+```
+
+クライアントは `family_id` を送信しません。APIがSupabase access tokenを検証し、
+`family_account.auth_user_id` から対象familyを決定します。別familyのIDを指定した
+削除は存在しないIDと同じ404になり、active一覧にも他familyの内容は混ざりません。
+このテーブルはPrivate Family Context専用で、Transcriptおよび `public_trends` とは
+分離されています。
+
+DB migration適用時、認証ユーザーとfamilyが各1件だけなら安全に自動紐付けします。
+複数アカウントまたは複数familyがある環境では、管理者が対象を確認して紐付けます。
+
+```sql
+insert into public.family_account (auth_user_id, family_id)
+values ('<auth.users.id>', '<family.id>')
+on conflict (auth_user_id) do update set
+  family_id = excluded.family_id,
+  updated_at = now();
+```
+
+次のStepではGatewayのサーバー認証用エンドポイントを追加し、同じactive context取得境界を
+再利用します。Step 1ではGateway、Realtime Prompt、通話処理には接続していません。
+
 ### DBとseed
 
 schemaは `supabase/migrations/`、確認データは `supabase/seed.sql` にあります。Supabase CLIで対象projectをlinkした後、development / staging環境へ適用します。

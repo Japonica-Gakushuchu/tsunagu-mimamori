@@ -10,10 +10,10 @@
 
 ## Family Home Supabase MVP
 
-Home画面の「今日の様子」は、Googleログイン後にブラウザから同一originの `GET /api/family/home` を取得し、サーバー側APIがSupabase REST APIを読む構成です。ブラウザはSupabaseの公開キーだけを使用し、SupabaseのSecretはAPI routeだけで使用してclient bundleへは渡しません。現在のMVPでは、認証済みユーザーに個人情報を含まない固定demo IDのデータを表示します。
+Home画面の「今日の様子」は、Googleログイン後にブラウザから同一originの `GET /api/family/home` を取得し、サーバー側APIがSupabase REST APIを読む構成です。ブラウザはSupabaseの公開キーだけを使用し、SupabaseのSecretはAPI routeだけで使用してclient bundleへは渡しません。APIはaccess tokenの `auth.users.id` から `family_account` を引き、割り当てられたfamily・person・elderly_userの所有関係をservice-role限定RPCで検証してから、その見守り対象だけを取得します。
 
 ```text
-Family Home → GET /api/family/home → Supabase
+Family Home → GET /api/family/home → auth user → family_account → person → elderly_user → Supabase
 ```
 
 ### 環境変数
@@ -26,8 +26,9 @@ Family Home → GET /api/family/home → Supabase
 - `SUPABASE_URL`: Supabase Project URL
 - `SUPABASE_SECRET_KEY`: server専用の現行Secret key
 - `SUPABASE_SERVICE_ROLE_KEY`: legacy service role keyを使う場合のみ設定
-- `DEMO_ELDERLY_USER_ID`: `supabase/seed.sql` のdemo user ID
-- `DEMO_FAMILY_ID`: `public_trends` を取得するfamily ID
+- `ALLOW_LOCAL_DEMO_DATA`: ローカルで認証を設定せずdemoデータを確認するときだけ `true`
+- `DEMO_ELDERLY_USER_ID`: 上記ローカル確認専用のdemo user ID
+- `DEMO_FAMILY_ID`: 上記ローカル確認専用のfamily ID
 
 `SUPABASE_SECRET_KEY` と `SUPABASE_SERVICE_ROLE_KEY` はどちらか一方だけを設定します。いずれも `NEXT_PUBLIC_` を付けず、Vercelなどのserver-side環境変数として管理してください。
 
@@ -117,16 +118,24 @@ Family App
 このテーブルはPrivate Family Context専用で、Transcriptおよび `public_trends` とは
 分離されています。
 
-DB migration適用時、認証ユーザーとfamilyが各1件だけなら安全に自動紐付けします。
-複数アカウントまたは複数familyがある環境では、管理者が対象を確認して紐付けます。
+初期migrationは既存の単一PoCに限って認証ユーザーとfamilyをbackfillします。続く
+`20260902100000_add_family_account_care_target.sql` は、そのfamily内に
+`elderly_user` と結び付いたpersonが厳密に1人だけの場合に限って見守り対象を補完します。
+新しくGoogle登録したユーザーを既存familyへ自動割当する処理はありません。管理者が
+本人確認後に、auth user・family・personの3者を明示的に紐付けます。
 
 ```sql
-insert into public.family_account (auth_user_id, family_id)
-values ('<auth.users.id>', '<family.id>')
+insert into public.family_account (auth_user_id, family_id, person_id)
+values ('<auth.users.id>', '<family.id>', '<person.id>')
 on conflict (auth_user_id) do update set
   family_id = excluded.family_id,
+  person_id = excluded.person_id,
   updated_at = now();
 ```
+
+`person_id + family_id` は複合外部キーで検証されるため、別familyのpersonを誤って
+割り当てる更新は失敗します。未割当・不整合時、Home APIは403
+`family_account_not_found` を返し、画面には登録案内だけを表示します。
 
 次のStepではGatewayのサーバー認証用エンドポイントを追加し、同じactive context取得境界を
 再利用します。Step 1ではGateway、Realtime Prompt、通話処理には接続していません。
@@ -146,7 +155,7 @@ supabase db push --include-seed
 npm run dev
 ```
 
-`/api/family/home` が200を返すとHomeがSupabaseデータへ切り替わります。APIまたはSupabaseが利用できない場合は、画面を停止させず、取得できなかった旨を表示して確認用demoデータへフォールバックします。
+`/api/family/home` が200を返した場合だけ、認証ユーザーに割り当てられたHomeデータを表示します。401/403、未割当、Supabaseまたはネットワーク障害では家族データを表示せず、それぞれ再ログイン・管理者への登録依頼・再読み込みを案内します。固定demo IDへのフォールバックは本番では無効です。ローカルで必要な場合だけ `ALLOW_LOCAL_DEMO_DATA=true` を明示してください。
 
 ## Product Concept
 

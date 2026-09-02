@@ -25,7 +25,7 @@ async function familySources() {
   return { app, mock, types, all: `${app}\n${mock}\n${types}` };
 }
 
-test("server-renders the family reassurance home", async () => {
+test("server-renders a privacy-safe loading state before account data is resolved", async () => {
   const response = await render();
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
@@ -35,16 +35,10 @@ test("server-renders the family reassurance home", async () => {
   assert.match(html, /<title>[^<]*MIMORIA[^<]*<\/title>/i);
   assert.match(html, /src="\/mimoria-brand\.png"/);
   assert.doesNotMatch(html, />Tsunagu</);
-  assert.match(html, /お母さん/);
-  assert.match(html, /最終通話[\s\S]{0,40}2026年8月27日[\s\S]{0,20}9:00/);
-  assert.match(html, /普段通りです/);
-  assert.match(html, /会話から、いつも通りの様子が見られました/);
-  assert.match(html, /MIMORIAに伝えてほしいこと/);
-  assert.match(html, /次の会話で、自然な話題として使います。/);
-  assert.match(html, /例：今週末、孫の水泳大会があります/);
-  assert.match(html, /MIMORIAに伝える/);
-  assert.match(html, /保存済みの内容/);
-  assert.match(html, /src="\/mother-profile\.jpg"/);
+  assert.match(html, /見守り情報を読み込んでいます/);
+  assert.match(html, /ログイン中のご家族に登録された情報を確認しています/);
+  assert.doesNotMatch(html, /お母さん/);
+  assert.doesNotMatch(html, /src="\/mother-profile\.jpg"/);
   assert.doesNotMatch(html, /\/_next\/image\?url=/);
   assert.match(html, /viewport-fit=cover/);
   assert.match(html, /color-scheme:light/);
@@ -92,8 +86,7 @@ test("uses PKCE, keeps OAuth on production, and rejects external return URLs", a
 });
 
 test("keeps the three-second hierarchy and source labels explicit", async () => {
-  const response = await render();
-  const html = await response.text();
+  const { all } = await familySources();
 
   for (const label of [
     "今日のハイライト",
@@ -106,7 +99,7 @@ test("keeps the three-second hierarchy and source labels explicit", async () => 
     "AIからの気づき",
     "会話の要約を読む",
   ]) {
-    assert.match(html, new RegExp(label), `missing family home content: ${label}`);
+    assert.match(all, new RegExp(label), `missing family home content: ${label}`);
   }
 });
 
@@ -153,25 +146,25 @@ test("defines the future API contract and all three status levels", async () => 
   }
 });
 
-test("loads the family home API and keeps a non-crashing fallback", async () => {
+test("loads the family home API and fails closed without demo data", async () => {
   const { app } = await familySources();
   assert.match(app, /fetch\("\/api\/family\/home"/);
   assert.match(app, /FAMILY_HOME_REFRESH_INTERVAL_MS = 5_000/);
   assert.match(app, /window\.setInterval/);
   assert.match(app, /visibilitychange/);
   assert.match(app, /setReport\(payload\)/);
-  assert.match(app, /setShowFallbackNotice\(true\)/);
-  assert.match(app, /確認用のデモ表示に切り替えています/);
+  assert.match(app, /見守り対象がまだ登録されていません/);
+  assert.match(app, /家族情報は表示していません/);
+  assert.doesNotMatch(app, /familyHomeMock/);
+  assert.doesNotMatch(app, /確認用のデモ表示に切り替えています/);
 });
 
 test("states privacy and non-medical boundaries without diagnosis claims", async () => {
-  const response = await render();
-  const html = await response.text();
   const { all } = await familySources();
 
-  assert.match(html, /会話全文/);
-  assert.match(html, /医療診断/);
-  assert.match(html, /緊急通報/);
+  assert.match(all, /会話全文/);
+  assert.match(all, /医療診断/);
+  assert.match(all, /緊急通報/);
   assert.doesNotMatch(all, /認知症の可能性/);
   assert.doesNotMatch(all, /脳卒中の可能性/);
   assert.doesNotMatch(all, /うつ病の兆候/);

@@ -11,8 +11,20 @@ const REQUEST_TIMEOUT_MS = 5_000;
 export type FamilyHomeConfig = {
   supabaseUrl: string;
   supabaseSecretKey: string;
-  demoElderlyUserId: string;
-  demoFamilyId: string;
+};
+
+export type FamilyHomeTarget = {
+  familyId: string;
+  personId: string;
+  elderlyUserId: string;
+};
+
+export type FamilyHomeDataScope = Pick<FamilyHomeTarget, "familyId" | "elderlyUserId">;
+
+type FamilyHomeTargetRow = {
+  family_id: string;
+  person_id: string;
+  elderly_user_id: string;
 };
 
 type ElderlyUserRow = {
@@ -57,9 +69,16 @@ export class FamilyHomeConfigurationError extends Error {
   }
 }
 
+export class FamilyAccountNotFoundError extends Error {
+  constructor() {
+    super("Authenticated account has no assigned family home target");
+    this.name = "FamilyAccountNotFoundError";
+  }
+}
+
 export class FamilyHomeNotFoundError extends Error {
   constructor() {
-    super("Demo elderly user was not found");
+    super("Assigned elderly user was not found");
     this.name = "FamilyHomeNotFoundError";
   }
 }
@@ -75,8 +94,6 @@ function validateConfig(config: FamilyHomeConfig) {
   if (
     !config.supabaseUrl
     || !config.supabaseSecretKey
-    || !config.demoElderlyUserId
-    || !config.demoFamilyId
   ) {
     throw new FamilyHomeConfigurationError();
   }
@@ -90,6 +107,98 @@ function validateConfig(config: FamilyHomeConfig) {
     if (error instanceof FamilyHomeConfigurationError) throw error;
     throw new FamilyHomeConfigurationError();
   }
+}
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function validUuid(value: unknown): value is string {
+  return typeof value === "string" && UUID_PATTERN.test(value);
+}
+
+function validateDataScope(scope: FamilyHomeDataScope) {
+  if (!validUuid(scope.familyId) || !validUuid(scope.elderlyUserId)) {
+    throw new FamilyHomeConfigurationError();
+  }
+}
+
+function serviceUrl(config: FamilyHomeConfig, path: string) {
+  const baseUrl = config.supabaseUrl.endsWith("/")
+    ? config.supabaseUrl
+    : `${config.supabaseUrl}/`;
+  return new URL(path, baseUrl);
+}
+
+function serviceHeaders(config: FamilyHomeConfig, json = false) {
+  return {
+    Accept: "application/json",
+    apikey: config.supabaseSecretKey,
+    ...(json ? { "Content-Type": "application/json" } : {}),
+  };
+}
+
+async function upstreamMessage(response: Response) {
+  try {
+    const value = await response.json() as { message?: unknown };
+    return typeof value.message === "string" ? value.message : "";
+  } catch {
+    return "";
+  }
+}
+
+export async function resolveFamilyHomeTarget(
+  config: FamilyHomeConfig,
+  authUserId: string,
+  options: { fetchImpl?: typeof fetch } = {},
+): Promise<FamilyHomeTarget> {
+  validateConfig(config);
+  if (!validUuid(authUserId)) throw new FamilyAccountNotFoundError();
+
+  let response: Response;
+  try {
+    response = await (options.fetchImpl ?? fetch)(
+      serviceUrl(config, "rest/v1/rpc/resolve_family_home_target"),
+      {
+        method: "POST",
+        cache: "no-store",
+        headers: serviceHeaders(config, true),
+        body: JSON.stringify({ target_auth_user_id: authUserId }),
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      },
+    );
+  } catch {
+    throw new SupabaseQueryError("resolve_family_home_target", 0);
+  }
+
+  if (!response.ok) {
+    if (await upstreamMessage(response) === "family_account_not_found") {
+      throw new FamilyAccountNotFoundError();
+    }
+    throw new SupabaseQueryError("resolve_family_home_target", response.status);
+  }
+
+  let rows: unknown;
+  try {
+    rows = await response.json();
+  } catch {
+    throw new SupabaseQueryError("resolve_family_home_target", response.status);
+  }
+  if (!Array.isArray(rows) || rows.length !== 1) {
+    throw new FamilyAccountNotFoundError();
+  }
+  const row = rows[0] as Partial<FamilyHomeTargetRow>;
+  if (
+    !validUuid(row.family_id)
+    || !validUuid(row.person_id)
+    || !validUuid(row.elderly_user_id)
+  ) {
+    throw new FamilyAccountNotFoundError();
+  }
+
+  return {
+    familyId: row.family_id,
+    personId: row.person_id,
+    elderlyUserId: row.elderly_user_id,
+  };
 }
 
 function tokyoDate(value: Date | string) {
@@ -121,10 +230,7 @@ async function selectRows<T>(
   query: Record<string, string>,
   fetchImpl: typeof fetch,
 ): Promise<T[]> {
-  const baseUrl = config.supabaseUrl.endsWith("/")
-    ? config.supabaseUrl
-    : `${config.supabaseUrl}/`;
-  const url = new URL(`rest/v1/${table}`, baseUrl);
+  const url = serviceUrl(config, `rest/v1/${table}`);
   for (const [key, value] of Object.entries(query)) {
     url.searchParams.set(key, value);
   }
@@ -132,10 +238,7 @@ async function selectRows<T>(
   let response: Response;
   try {
     response = await fetchImpl(url, {
-      headers: {
-        Accept: "application/json",
-        apikey: config.supabaseSecretKey,
-      },
+      headers: serviceHeaders(config),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
   } catch {
@@ -202,12 +305,14 @@ function trendSummary(trend: PublicTrendRow): string {
 
 export async function getFamilyHome(
   config: FamilyHomeConfig,
+  scope: FamilyHomeDataScope,
   options: { fetchImpl?: typeof fetch; now?: Date } = {},
 ): Promise<FamilyHomePayload> {
   validateConfig(config);
+  validateDataScope(scope);
   const fetchImpl = options.fetchImpl ?? fetch;
   const now = options.now ?? new Date();
-  const elderlyUserFilter = `eq.${config.demoElderlyUserId}`;
+  const elderlyUserFilter = `eq.${scope.elderlyUserId}`;
 
   const [elderlyUsers, conversations, dailyStates, publicTrends] = await Promise.all([
     selectRows<ElderlyUserRow>(config, "elderly_user", {
@@ -224,7 +329,7 @@ export async function getFamilyHome(
     selectDailyStateRows(config, elderlyUserFilter, fetchImpl),
     selectRows<PublicTrendRow>(config, "public_trends", {
       select: "id,category,window_days,observation_count,direction",
-      family_id: `eq.${config.demoFamilyId}`,
+      family_id: `eq.${scope.familyId}`,
       order: "refreshed_at.desc",
       limit: "20",
     }, fetchImpl),

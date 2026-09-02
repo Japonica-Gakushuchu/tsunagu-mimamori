@@ -1,8 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
-import { familyHomeMock } from "./data/family-home.mock";
+import { useEffect, useRef, useState } from "react";
 import { FamilyConversationContextCard } from "./components/family/FamilyConversationContextCard";
 import { FamilyBottomNavigation, FamilyHeader } from "./components/family/FamilyChrome";
 import { getSupabaseBrowserClient } from "./lib/supabase-browser";
@@ -26,6 +25,22 @@ const sourceLabels: Record<ObservationSource, string> = {
 };
 
 const FAMILY_HOME_REFRESH_INTERVAL_MS = 5_000;
+
+type FamilyHomeLoadState =
+  | "loading"
+  | "ready"
+  | "unassigned"
+  | "authentication_required"
+  | "unavailable";
+
+async function familyHomeErrorCode(response: Response) {
+  try {
+    const value = await response.json() as { error?: { code?: unknown } };
+    return typeof value.error?.code === "string" ? value.error.code : "";
+  } catch {
+    return "";
+  }
+}
 
 function formatCallDateTime(value: string) {
   const date = new Date(value);
@@ -105,37 +120,71 @@ function HighlightRow({
 }
 
 export default function App() {
-  const [report, setReport] = useState<FamilyHomePayload>(familyHomeMock);
-  const [showFallbackNotice, setShowFallbackNotice] = useState(false);
+  const [report, setReport] = useState<FamilyHomePayload | null>(null);
+  const [loadState, setLoadState] = useState<FamilyHomeLoadState>("loading");
+  const [retryNonce, setRetryNonce] = useState(0);
+  const activeAuthUserId = useRef<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
+    const supabase = getSupabaseBrowserClient();
 
     async function loadFamilyHome() {
+      let requestedAuthUserId: string | null = null;
       try {
-        const supabase = getSupabaseBrowserClient();
         const { data: sessionData } = supabase
           ? await supabase.auth.getSession()
           : { data: { session: null } };
-        const headers = new Headers({ Accept: "application/json" });
-        if (sessionData.session?.access_token) {
-          headers.set("Authorization", `Bearer ${sessionData.session.access_token}`);
+        const session = sessionData.session;
+        const authUserId = session?.user.id ?? null;
+        requestedAuthUserId = authUserId;
+        if (!authUserId || !session?.access_token) {
+          activeAuthUserId.current = null;
+          setReport(null);
+          setLoadState("authentication_required");
+          return;
         }
+        if (activeAuthUserId.current !== authUserId) {
+          activeAuthUserId.current = authUserId;
+          setReport(null);
+          setLoadState("loading");
+        }
+
+        const headers = new Headers({ Accept: "application/json" });
+        headers.set("Authorization", `Bearer ${session.access_token}`);
         const response = await fetch("/api/family/home", {
           cache: "no-store",
           headers,
           signal: controller.signal,
         });
-        if (!response.ok) throw new Error(`Family home API returned HTTP ${response.status}`);
+        if (!response.ok) {
+          const code = await familyHomeErrorCode(response);
+          if (activeAuthUserId.current !== authUserId) return;
+          setReport(null);
+          if (
+            response.status === 403
+            && (code === "family_account_not_found" || code === "family_home_target_not_found")
+          ) {
+            setLoadState("unassigned");
+          } else if (response.status === 401) {
+            setLoadState("authentication_required");
+          } else {
+            setLoadState("unavailable");
+          }
+          return;
+        }
 
         const payload: unknown = await response.json();
         if (!isFamilyHomePayload(payload)) throw new Error("Family home API returned an invalid payload");
+        if (activeAuthUserId.current !== authUserId) return;
 
         setReport(payload);
-        setShowFallbackNotice(false);
+        setLoadState("ready");
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError") return;
-        setShowFallbackNotice(true);
+        if (requestedAuthUserId && activeAuthUserId.current !== requestedAuthUserId) return;
+        setReport(null);
+        setLoadState("unavailable");
       }
     }
 
@@ -148,14 +197,74 @@ export default function App() {
     };
     window.addEventListener("focus", refreshWhenVisible);
     document.addEventListener("visibilitychange", refreshWhenVisible);
+    const authListener = supabase?.auth.onAuthStateChange((_event, session) => {
+      const nextAuthUserId = session?.user.id ?? null;
+      if (nextAuthUserId === activeAuthUserId.current) return;
+      activeAuthUserId.current = nextAuthUserId;
+      setReport(null);
+      setLoadState(nextAuthUserId ? "loading" : "authentication_required");
+    });
 
     return () => {
       controller.abort();
       window.clearInterval(interval);
       window.removeEventListener("focus", refreshWhenVisible);
       document.removeEventListener("visibilitychange", refreshWhenVisible);
+      authListener?.data.subscription.unsubscribe();
     };
-  }, []);
+  }, [retryNonce]);
+
+  if (!report) {
+    return (
+      <div className="family-home-app">
+        <FamilyHeader />
+        <main id="home" className="family-home-main">
+          <section className="home-data-state" aria-live="polite">
+            {loadState === "loading" ? (
+              <>
+                <span className="home-data-state-mark" aria-hidden="true">●</span>
+                <h1>見守り情報を読み込んでいます</h1>
+                <p>ログイン中のご家族に登録された情報を確認しています。</p>
+              </>
+            ) : null}
+            {loadState === "unassigned" ? (
+              <>
+                <span className="home-data-state-mark" aria-hidden="true">＋</span>
+                <h1>見守り対象がまだ登録されていません</h1>
+                <p>ログインは完了しています。ご家族と見守り対象の登録について、MIMORIAの管理者へお問い合わせください。</p>
+              </>
+            ) : null}
+            {loadState === "authentication_required" ? (
+              <>
+                <span className="home-data-state-mark" aria-hidden="true">↻</span>
+                <h1>ログイン状態を確認できませんでした</h1>
+                <p>もう一度Googleアカウントでログインしてください。</p>
+                <a className="home-data-state-action" href="/login">ログイン画面へ</a>
+              </>
+            ) : null}
+            {loadState === "unavailable" ? (
+              <>
+                <span className="home-data-state-mark" aria-hidden="true">!</span>
+                <h1>見守り情報を取得できませんでした</h1>
+                <p>家族情報は表示していません。通信状態を確認して、もう一度お試しください。</p>
+                <button
+                  className="home-data-state-action"
+                  type="button"
+                  onClick={() => {
+                    setLoadState("loading");
+                    setRetryNonce((value) => value + 1);
+                  }}
+                >
+                  再読み込み
+                </button>
+              </>
+            ) : null}
+          </section>
+        </main>
+        <FamilyBottomNavigation active="home" />
+      </div>
+    );
+  }
 
   const status = statusContent[report.status];
   const highlightOrder: DailyStateKey[] = [
@@ -173,12 +282,6 @@ export default function App() {
       <FamilyHeader />
 
       <main id="home" className="family-home-main">
-        {showFallbackNotice ? (
-          <p className="data-source-notice" role="status">
-            最新データを取得できないため、確認用のデモ表示に切り替えています。
-          </p>
-        ) : null}
-
         <section className="person-status-card" aria-labelledby="today-person-name">
           <div className="person-summary">
             <Image className="mother-avatar" src="/mother-profile.jpg" width={76} height={76} alt="お母さんのプロフィール写真" priority unoptimized />

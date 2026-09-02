@@ -73,15 +73,19 @@ test("renders a safe OAuth callback waiting screen", async () => {
   assert.match(html, /Googleアカウントを確認しています/);
 });
 
-test("uses PKCE and rejects external return URLs", async () => {
-  const [clientSource, callbackSource, navigationSource] = await Promise.all([
+test("uses PKCE, keeps OAuth on production, and rejects external return URLs", async () => {
+  const [clientSource, callbackSource, navigationSource, loginSource] = await Promise.all([
     readFile(new URL("../app/lib/supabase-browser.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/components/auth/AuthCallbackScreen.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/lib/auth-navigation.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/components/auth/GoogleLoginScreen.tsx", import.meta.url), "utf8"),
   ]);
 
   assert.match(clientSource, /flowType:\s*"pkce"/);
   assert.match(callbackSource, /getSession\(\)/);
+  assert.match(navigationSource, /https:\/\/tsunagu-mimamori\.vercel\.app/);
+  assert.match(loginSource, /redirectTo:\s*oauthCallbackUrl\(returnPath\)/);
+  assert.doesNotMatch(loginSource, /window\.location\.origin/);
   assert.match(navigationSource, /!value\.startsWith\("\/"\)/);
   assert.match(navigationSource, /value\.startsWith\("\/\/"\)/);
   assert.match(navigationSource, /value\.includes\("\\\\"\)/);

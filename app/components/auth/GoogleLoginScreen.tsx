@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { safeReturnPath } from "../../lib/auth-navigation";
+import { oauthCallbackUrl, safeReturnPath } from "../../lib/auth-navigation";
 import { getSupabaseBrowserClient } from "../../lib/supabase-browser";
 import { MimoriaLogo } from "../family/FamilyChrome";
 
@@ -41,13 +41,10 @@ export function GoogleLoginScreen() {
     }
 
     setIsSubmitting(true);
-    const callbackUrl = new URL("/auth/callback", window.location.origin);
-    callbackUrl.searchParams.set("next", returnPath);
-
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: callbackUrl.toString(),
+        redirectTo: oauthCallbackUrl(returnPath),
       },
     });
 

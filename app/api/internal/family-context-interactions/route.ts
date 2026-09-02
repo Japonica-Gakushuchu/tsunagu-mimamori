@@ -6,6 +6,7 @@ import {
   saveFamilyContextInteractions,
 } from "../../../lib/family-context-interaction-service.js";
 import { isBearerAuthorized } from "../../../lib/internal-api-auth.js";
+import { BoundedJsonRequestError, readBoundedJson } from "../../../lib/bounded-json-request.js";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,16 +26,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const text = await request.text();
-    if (new TextEncoder().encode(text).byteLength > MAX_REQUEST_BYTES) {
-      return errorResponse(413, "family_context_interaction_payload_too_large");
-    }
-    let value: unknown;
-    try {
-      value = JSON.parse(text) as unknown;
-    } catch {
-      throw new FamilyContextInteractionValidationError();
-    }
+    const value = await readBoundedJson(request, MAX_REQUEST_BYTES);
     const input = parseFamilyContextInteractionInput(value);
     const stored = await saveFamilyContextInteractions({
       supabaseUrl: process.env.SUPABASE_URL ?? "",
@@ -48,7 +40,10 @@ export async function POST(request: Request) {
       { status: 201, headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {
-    if (error instanceof FamilyContextInteractionValidationError) {
+    if (error instanceof BoundedJsonRequestError && error.reason === "too_large") {
+      return errorResponse(413, "family_context_interaction_payload_too_large");
+    }
+    if (error instanceof FamilyContextInteractionValidationError || error instanceof BoundedJsonRequestError) {
       return errorResponse(400, "family_context_interaction_invalid");
     }
     if (error instanceof FamilyContextInteractionConfigurationError) {

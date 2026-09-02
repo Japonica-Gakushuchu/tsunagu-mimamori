@@ -9,15 +9,30 @@ export type SupabaseRequestAuth = {
 };
 
 function publicAuthConfig() {
-  const url = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL ?? "").trim();
+  const rawUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL ?? "").trim();
   const publishableKey = (
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
     ?? process.env.SUPABASE_PUBLISHABLE_KEY
     ?? ""
   ).trim();
 
-  if (!url || !publishableKey) return null;
-  return { url: url.replace(/\/$/, ""), publishableKey };
+  if (!rawUrl || !publishableKey) return null;
+  try {
+    const url = new URL(rawUrl);
+    const localDevelopment = process.env.NODE_ENV !== "production"
+      && (url.hostname === "localhost" || url.hostname === "127.0.0.1");
+    if (
+      (url.protocol !== "https:" && !localDevelopment)
+      || url.username
+      || url.password
+      || url.pathname !== "/"
+      || url.search
+      || url.hash
+    ) return null;
+    return { url: url.origin, publishableKey };
+  } catch {
+    return null;
+  }
 }
 
 function bearerToken(request: Request) {

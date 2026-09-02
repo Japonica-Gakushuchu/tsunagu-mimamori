@@ -21,6 +21,7 @@ const managedEnvironmentNames = [
   "DEMO_FAMILY_ID",
   "ALLOW_LOCAL_DEMO_DATA",
   "VERCEL",
+  "NODE_ENV",
 ];
 
 async function apiRequest(headers = { accept: "application/json" }) {
@@ -258,6 +259,29 @@ test("production never falls back to fixed demo IDs when authentication is not c
 
   try {
     const response = await apiRequest();
+    assert.equal(response.status, 503);
+    assert.equal((await response.json()).error.code, "authentication_not_configured");
+    assert.equal(fetchCount, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+    restoreEnvironment(saved);
+  }
+});
+
+test("production rejects an insecure Supabase authentication origin before fetching", async () => {
+  const originalFetch = globalThis.fetch;
+  const saved = saveEnvironment();
+  configureAuthenticatedApi();
+  process.env.NODE_ENV = "production";
+  process.env.NEXT_PUBLIC_SUPABASE_URL = "http://127.0.0.1";
+  let fetchCount = 0;
+  globalThis.fetch = async () => {
+    fetchCount += 1;
+    throw new Error("must not call an insecure auth origin");
+  };
+
+  try {
+    const response = await apiRequest({ authorization: "Bearer attacker-token" });
     assert.equal(response.status, 503);
     assert.equal((await response.json()).error.code, "authentication_not_configured");
     assert.equal(fetchCount, 0);

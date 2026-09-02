@@ -13,9 +13,12 @@ import {
   resolveFamilyHomeTarget,
 } from "../../../lib/family-home-service.js";
 import { authenticateSupabaseRequest } from "../../../lib/supabase-request-auth.js";
+import { BoundedJsonRequestError, readBoundedJson } from "../../../lib/bounded-json-request.js";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+const MAX_REQUEST_BYTES = 16_384;
 
 function errorMessage(code: string) {
   switch (code) {
@@ -91,14 +94,17 @@ export async function PATCH(request: Request) {
   try {
     const auth = await authenticatedTarget(request);
     if (auth.error) return auth.error;
-    const input = parseFamilyProfileUpdate(await request.json());
+    const input = parseFamilyProfileUpdate(await readBoundedJson(request, MAX_REQUEST_BYTES));
     const payload = await updateFamilyProfile(auth.config!, auth.target!, input);
     return Response.json(payload, {
       status: 200,
       headers: { "Cache-Control": "private, no-store" },
     });
   } catch (error) {
-    if (error instanceof FamilyProfileValidationError || error instanceof SyntaxError) {
+    if (error instanceof BoundedJsonRequestError && error.reason === "too_large") {
+      return errorResponse(413, "family_profile_payload_too_large");
+    }
+    if (error instanceof FamilyProfileValidationError || error instanceof BoundedJsonRequestError) {
       return errorResponse(400, "family_profile_invalid");
     }
     return handledError(error);

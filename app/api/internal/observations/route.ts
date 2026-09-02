@@ -6,6 +6,7 @@ import {
   saveObservation,
 } from "../../../lib/observation-service.js";
 import { isBearerAuthorized } from "../../../lib/internal-api-auth.js";
+import { BoundedJsonRequestError, readBoundedJson } from "../../../lib/bounded-json-request.js";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -26,18 +27,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const requestText = await request.text();
-    if (new TextEncoder().encode(requestText).byteLength > MAX_REQUEST_BYTES) {
-      return response(413, "observation_payload_too_large");
-    }
-
-    let rawInput: unknown;
-    try {
-      rawInput = JSON.parse(requestText);
-    } catch {
-      throw new ObservationValidationError();
-    }
-
+    const rawInput = await readBoundedJson(request, MAX_REQUEST_BYTES);
     const input = parseObservationInput(rawInput);
     await saveObservation({
       supabaseUrl: process.env.SUPABASE_URL ?? "",
@@ -50,7 +40,10 @@ export async function POST(request: Request) {
       { status: 201, headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {
-    if (error instanceof ObservationValidationError) {
+    if (error instanceof BoundedJsonRequestError && error.reason === "too_large") {
+      return response(413, "observation_payload_too_large");
+    }
+    if (error instanceof ObservationValidationError || error instanceof BoundedJsonRequestError) {
       return response(400, "observation_invalid");
     }
     if (error instanceof ObservationStoreConfigurationError) {

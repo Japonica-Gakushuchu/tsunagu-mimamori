@@ -6,9 +6,12 @@ import {
   listInternalFamilyConversationContexts,
   parseInternalFamilyContextInput,
 } from "../../../lib/internal-family-conversation-context-service.js";
+import { BoundedJsonRequestError, readBoundedJson } from "../../../lib/bounded-json-request.js";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+const MAX_REQUEST_BYTES = 4_096;
 
 function errorResponse(status: number, code: string) {
   return Response.json(
@@ -22,7 +25,7 @@ export async function POST(request: Request) {
     return errorResponse(401, "family_context_unauthorized");
   }
   try {
-    const subject = parseInternalFamilyContextInput(await request.json());
+    const subject = parseInternalFamilyContextInput(await readBoundedJson(request, MAX_REQUEST_BYTES));
     const items = await listInternalFamilyConversationContexts({
       supabaseUrl: process.env.SUPABASE_URL ?? "",
       supabaseSecretKey:
@@ -37,9 +40,12 @@ export async function POST(request: Request) {
   } catch (error) {
     if (
       error instanceof InternalFamilyContextValidationError
-      || error instanceof SyntaxError
+      || (error instanceof BoundedJsonRequestError && error.reason === "invalid")
     ) {
       return errorResponse(400, "family_context_invalid");
+    }
+    if (error instanceof BoundedJsonRequestError && error.reason === "too_large") {
+      return errorResponse(413, "family_context_payload_too_large");
     }
     if (error instanceof InternalFamilyContextConfigurationError) {
       return errorResponse(503, "family_context_not_configured");

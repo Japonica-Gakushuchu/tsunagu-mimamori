@@ -54,7 +54,7 @@ const metricsPayload = {
   },
 };
 
-async function workerRequest(path, { method = "POST", authorization = "Bearer test-ingest-key", body } = {}) {
+async function workerRequest(path, { method = "POST", authorization = "Bearer test-ingest-key-that-is-at-least-32-chars", body } = {}) {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("senior-engagement-test", `${process.pid}-${Date.now()}-${Math.random()}`);
   const { default: worker } = await import(workerUrl.href);
@@ -87,7 +87,7 @@ function setupEnvironment(fetchImpl, { browserAuth = false } = {}) {
   };
   process.env.SUPABASE_URL = "https://supabase.example";
   process.env.SUPABASE_SECRET_KEY = "server-secret";
-  process.env.OBSERVATION_INGEST_KEY = "test-ingest-key";
+  process.env.OBSERVATION_INGEST_KEY = "test-ingest-key-that-is-at-least-32-chars";
   if (browserAuth) {
     process.env.NEXT_PUBLIC_SUPABASE_URL = "https://supabase.example";
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "public-key";

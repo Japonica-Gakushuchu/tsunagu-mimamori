@@ -35,7 +35,7 @@ const validCallResult = {
   family_summary: "食事と外出について本人から話がありました。",
 };
 
-async function apiRequest({ authorization = "Bearer test-ingest-key", body = validObservation } = {}) {
+async function apiRequest({ authorization = "Bearer test-ingest-key-that-is-at-least-32-chars", body = validObservation } = {}) {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("observation-api-test", `${process.pid}-${Date.now()}-${Math.random()}`);
   const { default: worker } = await import(workerUrl.href);
@@ -55,7 +55,7 @@ async function apiRequest({ authorization = "Bearer test-ingest-key", body = val
 }
 
 async function familyPersonRequest({
-  authorization = "Bearer test-ingest-key",
+  authorization = "Bearer test-ingest-key-that-is-at-least-32-chars",
   body = {
     family_id: validObservation.family_id,
     family_display_name: "デモ家族",
@@ -82,7 +82,7 @@ async function familyPersonRequest({
 }
 
 async function callResultRequest({
-  authorization = "Bearer test-ingest-key",
+  authorization = "Bearer test-ingest-key-that-is-at-least-32-chars",
   body = validCallResult,
 } = {}) {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
@@ -126,7 +126,7 @@ test("POST /api/internal/observations stores a structured observation by family 
 
   process.env.SUPABASE_URL = "https://supabase.example";
   process.env.SUPABASE_SECRET_KEY = "test-server-secret";
-  process.env.OBSERVATION_INGEST_KEY = "test-ingest-key";
+  process.env.OBSERVATION_INGEST_KEY = "test-ingest-key-that-is-at-least-32-chars";
   delete process.env.SUPABASE_SERVICE_ROLE_KEY;
   globalThis.fetch = async (input, init) => {
     storedRequest = { url: new URL(String(input)), init };
@@ -162,7 +162,7 @@ test("POST /api/internal/observations stores a structured observation by family 
 test("POST /api/internal/observations rejects an invalid ingest credential", async () => {
   const originalFetch = globalThis.fetch;
   const originalEnv = snapshotEnvironment();
-  process.env.OBSERVATION_INGEST_KEY = "test-ingest-key";
+  process.env.OBSERVATION_INGEST_KEY = "test-ingest-key-that-is-at-least-32-chars";
   globalThis.fetch = async () => {
     throw new Error("Supabase must not be called");
   };
@@ -177,10 +177,28 @@ test("POST /api/internal/observations rejects an invalid ingest credential", asy
   }
 });
 
+test("internal APIs fail closed when the configured shared key is too short", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalEnv = snapshotEnvironment();
+  process.env.OBSERVATION_INGEST_KEY = "short-key";
+  globalThis.fetch = async () => {
+    throw new Error("Supabase must not be called");
+  };
+
+  try {
+    const response = await apiRequest({ authorization: "Bearer short-key" });
+    assert.equal(response.status, 401);
+    assert.equal((await response.json()).error.code, "observation_unauthorized");
+  } finally {
+    globalThis.fetch = originalFetch;
+    restoreEnvironment(originalEnv);
+  }
+});
+
 test("POST /api/internal/observations rejects transcript and other unknown fields", async () => {
   const originalFetch = globalThis.fetch;
   const originalEnv = snapshotEnvironment();
-  process.env.OBSERVATION_INGEST_KEY = "test-ingest-key";
+  process.env.OBSERVATION_INGEST_KEY = "test-ingest-key-that-is-at-least-32-chars";
   globalThis.fetch = async () => {
     throw new Error("Supabase must not be called");
   };
@@ -202,7 +220,7 @@ test("POST /api/internal/observations rejects transcript and other unknown field
 test("POST /api/internal/observations rejects cross-contract identifiers before persistence", async () => {
   const originalFetch = globalThis.fetch;
   const originalEnv = snapshotEnvironment();
-  process.env.OBSERVATION_INGEST_KEY = "test-ingest-key";
+  process.env.OBSERVATION_INGEST_KEY = "test-ingest-key-that-is-at-least-32-chars";
   globalThis.fetch = async () => {
     throw new Error("Supabase must not be called");
   };
@@ -225,7 +243,7 @@ test("POST /api/internal/family-persons provisions a family and person atomicall
   let storedRequest;
   process.env.SUPABASE_URL = "https://supabase.example";
   process.env.SUPABASE_SECRET_KEY = "test-server-secret";
-  process.env.OBSERVATION_INGEST_KEY = "test-ingest-key";
+  process.env.OBSERVATION_INGEST_KEY = "test-ingest-key-that-is-at-least-32-chars";
   globalThis.fetch = async (input, init) => {
     storedRequest = { url: new URL(String(input)), init };
     return Response.json([{ family_id: validObservation.family_id, person_id: validObservation.person_id }]);
@@ -251,7 +269,7 @@ test("POST /api/internal/family-persons provisions a family and person atomicall
 test("POST /api/internal/family-persons rejects unknown fields without persistence", async () => {
   const originalFetch = globalThis.fetch;
   const originalEnv = snapshotEnvironment();
-  process.env.OBSERVATION_INGEST_KEY = "test-ingest-key";
+  process.env.OBSERVATION_INGEST_KEY = "test-ingest-key-that-is-at-least-32-chars";
   globalThis.fetch = async () => {
     throw new Error("Supabase must not be called");
   };
@@ -274,13 +292,38 @@ test("POST /api/internal/family-persons rejects unknown fields without persisten
   }
 });
 
+test("POST /api/internal/family-persons rejects an oversized body before persistence", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalEnv = snapshotEnvironment();
+  process.env.OBSERVATION_INGEST_KEY = "test-ingest-key-that-is-at-least-32-chars";
+  globalThis.fetch = async () => {
+    throw new Error("Supabase must not be called");
+  };
+
+  try {
+    const response = await familyPersonRequest({
+      body: {
+        family_id: validObservation.family_id,
+        family_display_name: "あ".repeat(9_000),
+        person_id: validObservation.person_id,
+        person_display_name: "お母さん",
+      },
+    });
+    assert.equal(response.status, 413);
+    assert.equal((await response.json()).error.code, "family_person_payload_too_large");
+  } finally {
+    globalThis.fetch = originalFetch;
+    restoreEnvironment(originalEnv);
+  }
+});
+
 test("POST /api/internal/call-results stores a person-scoped call result atomically", async () => {
   const originalFetch = globalThis.fetch;
   const originalEnv = snapshotEnvironment();
   let storedRequest;
   process.env.SUPABASE_URL = "https://supabase.example";
   process.env.SUPABASE_SECRET_KEY = "test-server-secret";
-  process.env.OBSERVATION_INGEST_KEY = "test-ingest-key";
+  process.env.OBSERVATION_INGEST_KEY = "test-ingest-key-that-is-at-least-32-chars";
   globalThis.fetch = async (input, init) => {
     storedRequest = { url: new URL(String(input)), init };
     return new Response(null, { status: 204 });
@@ -313,7 +356,7 @@ test("POST /api/internal/call-results remains compatible before the RPC migratio
   const requests = [];
   process.env.SUPABASE_URL = "https://supabase.example";
   process.env.SUPABASE_SECRET_KEY = "test-server-secret";
-  process.env.OBSERVATION_INGEST_KEY = "test-ingest-key";
+  process.env.OBSERVATION_INGEST_KEY = "test-ingest-key-that-is-at-least-32-chars";
   globalThis.fetch = async (input, init) => {
     const url = new URL(String(input));
     requests.push({ url, init });
@@ -358,7 +401,7 @@ test("POST /api/internal/call-results remains compatible before the RPC migratio
 test("POST /api/internal/call-results verifies the shared credential before validation", async () => {
   const originalFetch = globalThis.fetch;
   const originalEnv = snapshotEnvironment();
-  process.env.OBSERVATION_INGEST_KEY = "test-ingest-key";
+  process.env.OBSERVATION_INGEST_KEY = "test-ingest-key-that-is-at-least-32-chars";
   globalThis.fetch = async () => {
     throw new Error("Supabase must not be called");
   };
@@ -376,7 +419,7 @@ test("POST /api/internal/call-results verifies the shared credential before vali
 test("POST /api/internal/call-results rejects transcript and incomplete daily state", async () => {
   const originalFetch = globalThis.fetch;
   const originalEnv = snapshotEnvironment();
-  process.env.OBSERVATION_INGEST_KEY = "test-ingest-key";
+  process.env.OBSERVATION_INGEST_KEY = "test-ingest-key-that-is-at-least-32-chars";
   globalThis.fetch = async () => {
     throw new Error("Supabase must not be called");
   };
@@ -457,6 +500,18 @@ test("call result migration validates ownership and updates conversation and dai
     migration,
     /revoke execute on function public\.ingest_call_result[\s\S]*from public, anon, authenticated/i,
   );
+});
+
+test("final database hardening fixes search paths and repeats public RPC revokes", async () => {
+  const migration = await readFile(
+    new URL("../supabase/migrations/20260902160000_harden_function_search_paths.sql", import.meta.url),
+    "utf8",
+  );
+  assert.match(migration, /alter function public\.resolve_family_home_target\(uuid\)[\s\S]*set search_path = pg_catalog, public, pg_temp/i);
+  assert.match(migration, /alter function public\.ingest_family_context_interactions[\s\S]*set search_path = pg_catalog, public, pg_temp/i);
+  assert.match(migration, /alter function public\.read_family_care_settings_for_subject\(uuid, uuid\)[\s\S]*set search_path = pg_catalog, public, pg_temp/i);
+  assert.match(migration, /revoke execute on function public\.get_mimoria_poc_validation\(uuid, uuid\)[\s\S]*from public, anon, authenticated/i);
+  assert.match(migration, /revoke execute on function public\.read_family_care_settings_for_subject\(uuid, uuid\)[\s\S]*from public, anon, authenticated/i);
 });
 
 function restoreEnv(name, value) {

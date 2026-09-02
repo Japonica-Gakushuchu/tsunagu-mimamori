@@ -4,9 +4,12 @@ import {
   patchFamilySettings,
 } from "../../../lib/family-settings-service.js";
 import { authenticateSupabaseRequest } from "../../../lib/supabase-request-auth.js";
+import { BoundedJsonRequestError, readBoundedJson } from "../../../lib/bounded-json-request.js";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+const MAX_REQUEST_BYTES = 8_192;
 
 function serviceConfig() {
   return {
@@ -67,12 +70,7 @@ export async function PATCH(request: Request) {
     const auth = await authenticatedUser(request);
     if (auth.response) return auth.response;
 
-    let body: unknown;
-    try {
-      body = await request.json();
-    } catch {
-      return errorResponse(400, "invalid_family_settings");
-    }
+    const body = await readBoundedJson(request, MAX_REQUEST_BYTES);
 
     const payload = await patchFamilySettings(serviceConfig(), auth.user.id, body);
     return Response.json(payload, {
@@ -80,6 +78,12 @@ export async function PATCH(request: Request) {
       headers: { "Cache-Control": "private, no-store" },
     });
   } catch (error) {
+    if (error instanceof BoundedJsonRequestError) {
+      return errorResponse(
+        error.reason === "too_large" ? 413 : 400,
+        error.reason === "too_large" ? "family_settings_payload_too_large" : "invalid_family_settings",
+      );
+    }
     if (error instanceof FamilySettingsError) {
       return errorResponse(error.status, error.code);
     }

@@ -24,7 +24,7 @@ const validPayload = {
 };
 
 async function apiRequest({
-  authorization = "Bearer test-ingest-key",
+  authorization = "Bearer test-ingest-key-that-is-at-least-32-chars",
   body = validPayload,
 } = {}) {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
@@ -63,7 +63,7 @@ function setupEnvironment(fetchImpl) {
   };
   process.env.SUPABASE_URL = "https://supabase.example";
   process.env.SUPABASE_SECRET_KEY = "test-server-secret";
-  process.env.OBSERVATION_INGEST_KEY = "test-ingest-key";
+  process.env.OBSERVATION_INGEST_KEY = "test-ingest-key-that-is-at-least-32-chars";
   delete process.env.SUPABASE_SERVICE_ROLE_KEY;
   globalThis.fetch = fetchImpl;
   return () => {

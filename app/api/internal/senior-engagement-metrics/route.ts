@@ -1,4 +1,5 @@
 import { isBearerAuthorized } from "../../../lib/internal-api-auth.js";
+import { BoundedJsonRequestError, readBoundedJson } from "../../../lib/bounded-json-request.js";
 import {
   parseSeniorEngagementMetrics,
   saveSeniorEngagementMetrics,
@@ -22,16 +23,7 @@ export async function POST(request: Request) {
     return errorResponse(401, "senior_engagement_unauthorized");
   }
   try {
-    const text = await request.text();
-    if (new TextEncoder().encode(text).byteLength > 16_384) {
-      return errorResponse(413, "senior_engagement_payload_too_large");
-    }
-    let value: unknown;
-    try {
-      value = JSON.parse(text) as unknown;
-    } catch {
-      throw new SeniorEngagementValidationError();
-    }
+    const value = await readBoundedJson(request, 16_384);
     const storedCallSequenceNumber = await saveSeniorEngagementMetrics({
       supabaseUrl: process.env.SUPABASE_URL ?? "",
       supabaseSecretKey:
@@ -44,7 +36,10 @@ export async function POST(request: Request) {
       headers: { "Cache-Control": "no-store" },
     });
   } catch (error) {
-    if (error instanceof SeniorEngagementValidationError) {
+    if (error instanceof BoundedJsonRequestError && error.reason === "too_large") {
+      return errorResponse(413, "senior_engagement_payload_too_large");
+    }
+    if (error instanceof SeniorEngagementValidationError || error instanceof BoundedJsonRequestError) {
       return errorResponse(400, "senior_engagement_invalid");
     }
     if (error instanceof SeniorEngagementConfigurationError) {

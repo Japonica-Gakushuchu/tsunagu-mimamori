@@ -6,9 +6,12 @@ import {
   listRecentFamilyConversationContextResponses,
 } from "../../../lib/family-conversation-context-service.js";
 import { authenticateSupabaseRequest } from "../../../lib/supabase-request-auth.js";
+import { BoundedJsonRequestError, readBoundedJson } from "../../../lib/bounded-json-request.js";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+const MAX_REQUEST_BYTES = 4_096;
 
 function serviceConfig() {
   return {
@@ -55,15 +58,13 @@ async function authenticatedUser(request: Request) {
   return auth.user;
 }
 
-async function requestJson(request: Request) {
-  try {
-    return await request.json() as unknown;
-  } catch {
-    return null;
+function handleError(error: unknown, invalidBodyCode = "invalid_context_content") {
+  if (error instanceof BoundedJsonRequestError && error.reason === "too_large") {
+    return errorResponse(413, "family_context_payload_too_large");
   }
-}
-
-function handleError(error: unknown) {
+  if (error instanceof BoundedJsonRequestError) {
+    return errorResponse(400, invalidBodyCode);
+  }
   if (error instanceof FamilyConversationContextError) {
     return errorResponse(error.status, error.code);
   }
@@ -83,7 +84,7 @@ export async function GET(request: Request) {
       { status: 200, headers: { "Cache-Control": "private, no-store" } },
     );
   } catch (error) {
-    return handleError(error);
+    return handleError(error, "invalid_context_id");
   }
 }
 
@@ -94,7 +95,7 @@ export async function POST(request: Request) {
     const item = await createFamilyConversationContext(
       serviceConfig(),
       user.id,
-      await requestJson(request),
+      await readBoundedJson(request, MAX_REQUEST_BYTES),
     );
     return Response.json(
       { item },
@@ -112,7 +113,7 @@ export async function DELETE(request: Request) {
     await archiveFamilyConversationContext(
       serviceConfig(),
       user.id,
-      await requestJson(request),
+      await readBoundedJson(request, MAX_REQUEST_BYTES),
     );
     return new Response(null, {
       status: 204,

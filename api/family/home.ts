@@ -8,6 +8,6 @@ export default {
         headers: { Allow: "GET" },
       });
     }
-    return GET();
+    return GET(request);
   },
 };

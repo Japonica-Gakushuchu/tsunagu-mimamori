@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { familySettingsMock } from "../../data/family-settings.mock";
 import type { PrivacyShareLevel } from "../../types/family-care";
+import { AccountSettings } from "../auth/AccountSettings";
 import { FamilyScreenShell } from "./FamilyChrome";
 
 const shareLabels: Record<PrivacyShareLevel, string> = {
@@ -99,6 +100,7 @@ export function SettingsScreen() {
           <button type="submit">変更を保存</button>
         </div>
       </form>
+      <AccountSettings />
     </FamilyScreenShell>
   );
 }

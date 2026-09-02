@@ -44,6 +44,40 @@ test("server-renders the family reassurance home", async () => {
   assert.match(html, /background-color:#f5f7f8/);
 });
 
+test("renders a dedicated Google registration and login screen", async () => {
+  const response = await render("/login");
+  assert.equal(response.status, 200);
+  const html = await response.text();
+
+  assert.match(html, /Googleアカウントで/);
+  assert.match(html, /Googleで登録・ログイン/);
+  assert.match(html, /初めての方はGoogle認証の完了と同時にアカウントが作成/);
+  assert.match(html, /Googleのパスワードは保存しません/);
+});
+
+test("renders a safe OAuth callback waiting screen", async () => {
+  const response = await render("/auth/callback?next=%2Frecords");
+  assert.equal(response.status, 200);
+  const html = await response.text();
+
+  assert.match(html, /ログインしています/);
+  assert.match(html, /Googleアカウントを確認しています/);
+});
+
+test("uses PKCE and rejects external return URLs", async () => {
+  const [clientSource, callbackSource, navigationSource] = await Promise.all([
+    readFile(new URL("../app/lib/supabase-browser.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/components/auth/AuthCallbackScreen.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/lib/auth-navigation.ts", import.meta.url), "utf8"),
+  ]);
+
+  assert.match(clientSource, /flowType:\s*"pkce"/);
+  assert.match(callbackSource, /getSession\(\)/);
+  assert.match(navigationSource, /!value\.startsWith\("\/"\)/);
+  assert.match(navigationSource, /value\.startsWith\("\/\/"\)/);
+  assert.match(navigationSource, /value\.includes\("\\\\"\)/);
+});
+
 test("keeps the three-second hierarchy and source labels explicit", async () => {
   const response = await render();
   const html = await response.text();

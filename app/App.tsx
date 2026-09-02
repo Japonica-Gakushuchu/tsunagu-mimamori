@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { familyHomeMock } from "./data/family-home.mock";
 import { FamilyBottomNavigation, FamilyHeader } from "./components/family/FamilyChrome";
+import { getSupabaseBrowserClient } from "./lib/supabase-browser";
 import type {
   CareStatus,
   DailyStateKey,
@@ -111,9 +112,17 @@ export default function App() {
 
     async function loadFamilyHome() {
       try {
+        const supabase = getSupabaseBrowserClient();
+        const { data: sessionData } = supabase
+          ? await supabase.auth.getSession()
+          : { data: { session: null } };
+        const headers = new Headers({ Accept: "application/json" });
+        if (sessionData.session?.access_token) {
+          headers.set("Authorization", `Bearer ${sessionData.session.access_token}`);
+        }
         const response = await fetch("/api/family/home", {
           cache: "no-store",
-          headers: { Accept: "application/json" },
+          headers,
           signal: controller.signal,
         });
         if (!response.ok) throw new Error(`Family home API returned HTTP ${response.status}`);

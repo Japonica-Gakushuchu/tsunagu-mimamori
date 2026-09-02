@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import App from "./App";
+import { AuthGate } from "./components/auth/AuthGate";
 
 export const metadata: Metadata = {
   title: "ホーム｜Tsunagu",
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-  return <App />;
+  return <AuthGate><App /></AuthGate>;
 }

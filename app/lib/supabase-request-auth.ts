@@ -1,0 +1,57 @@
+type SupabaseAuthUser = {
+  id: string;
+  email?: string;
+};
+
+export type SupabaseRequestAuth = {
+  configured: boolean;
+  user: SupabaseAuthUser | null;
+};
+
+function publicAuthConfig() {
+  const url = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL ?? "").trim();
+  const publishableKey = (
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+    ?? process.env.SUPABASE_PUBLISHABLE_KEY
+    ?? ""
+  ).trim();
+
+  if (!url || !publishableKey) return null;
+  return { url: url.replace(/\/$/, ""), publishableKey };
+}
+
+function bearerToken(request: Request) {
+  const authorization = request.headers.get("authorization") ?? "";
+  const match = /^Bearer\s+(.+)$/i.exec(authorization);
+  return match?.[1]?.trim() ?? "";
+}
+
+export async function authenticateSupabaseRequest(request: Request): Promise<SupabaseRequestAuth> {
+  const config = publicAuthConfig();
+  if (!config) return { configured: false, user: null };
+
+  const accessToken = bearerToken(request);
+  if (!accessToken) return { configured: true, user: null };
+
+  try {
+    const response = await fetch(`${config.url}/auth/v1/user`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(5_000),
+      headers: {
+        apikey: config.publishableKey,
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+
+    if (!response.ok) return { configured: true, user: null };
+    const user = await response.json() as Partial<SupabaseAuthUser>;
+    if (typeof user.id !== "string" || !user.id) return { configured: true, user: null };
+
+    return {
+      configured: true,
+      user: { id: user.id, email: typeof user.email === "string" ? user.email : undefined },
+    };
+  } catch {
+    return { configured: true, user: null };
+  }
+}

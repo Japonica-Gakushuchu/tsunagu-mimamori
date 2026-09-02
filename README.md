@@ -10,7 +10,7 @@
 
 ## Family Home Supabase MVP
 
-Home画面の「今日の様子」は、ブラウザから同一originの `GET /api/family/home` を取得し、サーバー側APIがSupabase REST APIを読む構成です。SupabaseのSecretはAPI routeだけで使用し、client bundleへは渡しません。認証を接続するまでのMVPでは、個人情報を含まない固定demo IDを環境変数で指定します。
+Home画面の「今日の様子」は、Googleログイン後にブラウザから同一originの `GET /api/family/home` を取得し、サーバー側APIがSupabase REST APIを読む構成です。ブラウザはSupabaseの公開キーだけを使用し、SupabaseのSecretはAPI routeだけで使用してclient bundleへは渡しません。現在のMVPでは、認証済みユーザーに個人情報を含まない固定demo IDのデータを表示します。
 
 ```text
 Family Home → GET /api/family/home → Supabase
@@ -20,6 +20,9 @@ Family Home → GET /api/family/home → Supabase
 
 `.env.local` がまだない場合だけ `.env.example` をコピーし、すでにある場合は下記の変数を追記します。既存の環境変数を上書きしないでください。
 
+- `NEXT_PUBLIC_SUPABASE_URL`: Supabase Project URL（ブラウザ認証用）
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: SupabaseのPublishable key
+- `SUPABASE_PUBLISHABLE_KEY`: 任意。API認証確認で公開キーを別名管理する場合のみ設定
 - `SUPABASE_URL`: Supabase Project URL
 - `SUPABASE_SECRET_KEY`: server専用の現行Secret key
 - `SUPABASE_SERVICE_ROLE_KEY`: legacy service role keyを使う場合のみ設定
@@ -27,6 +30,23 @@ Family Home → GET /api/family/home → Supabase
 - `DEMO_FAMILY_ID`: `public_trends` を取得するfamily ID
 
 `SUPABASE_SECRET_KEY` と `SUPABASE_SERVICE_ROLE_KEY` はどちらか一方だけを設定します。いずれも `NEXT_PUBLIC_` を付けず、Vercelなどのserver-side環境変数として管理してください。
+
+### Googleログイン
+
+Supabase AuthenticationでGoogle providerを有効にし、Google CloudのWeb OAuth clientには次のredirect URIを登録します。
+
+```text
+https://<project-ref>.supabase.co/auth/v1/callback
+```
+
+SupabaseのAuthentication → URL Configurationでは、Site URLを本番originに設定し、Redirect URLsへ本番とローカルのcallbackを追加します。
+
+```text
+https://tsunagu-mimamori.vercel.app/auth/callback
+http://localhost:3000/auth/callback
+```
+
+`/login` の「Googleで登録・ログイン」は、初回ならSupabase userを作成し、登録済みなら同じアカウントへログインします。ログイン後のaccess tokenはHome APIでも検証され、未ログインのデータ取得は401になります。GoogleのClient SecretとSupabaseのSecret keyはブラウザへ渡しません。
 
 ### Observation保存とfamily単位trend集計
 

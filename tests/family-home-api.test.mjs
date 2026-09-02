@@ -5,16 +5,35 @@ import test from "node:test";
 const demoElderlyUserId = "00000000-0000-4000-8000-000000000001";
 const demoFamilyId = "00000000-0000-4000-8000-000000000010";
 
-async function apiRequest() {
+async function apiRequest(headers = { accept: "application/json" }) {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("family-home-api-test", `${process.pid}-${Date.now()}-${Math.random()}`);
   const { default: worker } = await import(workerUrl.href);
   return worker.fetch(
-    new Request("http://localhost/api/family/home", { headers: { accept: "application/json" } }),
+    new Request("http://localhost/api/family/home", { headers }),
     { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
     { waitUntil() {}, passThroughOnException() {} },
   );
 }
+
+test("GET /api/family/home requires a valid session when browser auth is configured", async () => {
+  const originalUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const originalKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://supabase.example";
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_test";
+
+  try {
+    const response = await apiRequest();
+    assert.equal(response.status, 401);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.deepEqual(await response.json(), {
+      error: { code: "authentication_required", message: "ログインが必要です。" },
+    });
+  } finally {
+    restoreEnv("NEXT_PUBLIC_SUPABASE_URL", originalUrl);
+    restoreEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", originalKey);
+  }
+});
 
 function responseForTable(table) {
   if (table === "elderly_user") {
@@ -74,6 +93,12 @@ test("GET /api/family/home returns the Supabase-backed family payload", async ()
   process.env.DEMO_FAMILY_ID = demoFamilyId;
   globalThis.fetch = async (input, init) => {
     const url = input instanceof URL ? input : new URL(String(input));
+    if (url.pathname === "/auth/v1/user") {
+      const headers = new Headers(init?.headers);
+      assert.equal(headers.get("authorization"), "Bearer valid-test-session");
+      assert.ok(headers.get("apikey"));
+      return Response.json({ id: "00000000-0000-4000-8000-000000000020", email: "family@example.com" });
+    }
     const table = url.pathname.split("/").at(-1);
     seenTables.push(table);
     const headers = new Headers(init?.headers);
@@ -83,7 +108,10 @@ test("GET /api/family/home returns the Supabase-backed family payload", async ()
   };
 
   try {
-    const response = await apiRequest();
+    const response = await apiRequest({
+      accept: "application/json",
+      authorization: "Bearer valid-test-session",
+    });
     assert.equal(response.status, 200);
     assert.equal(response.headers.get("cache-control"), "private, no-store");
     const payload = await response.json();
@@ -117,12 +145,19 @@ test("GET /api/family/home returns a safe error when Supabase is unavailable", a
   process.env.SUPABASE_SECRET_KEY = "test-server-secret";
   process.env.DEMO_ELDERLY_USER_ID = demoElderlyUserId;
   process.env.DEMO_FAMILY_ID = demoFamilyId;
-  globalThis.fetch = async () => {
+  globalThis.fetch = async (input) => {
+    const url = input instanceof URL ? input : new URL(String(input));
+    if (url.pathname === "/auth/v1/user") {
+      return Response.json({ id: "00000000-0000-4000-8000-000000000020", email: "family@example.com" });
+    }
     throw new Error("connection unavailable");
   };
 
   try {
-    const response = await apiRequest();
+    const response = await apiRequest({
+      accept: "application/json",
+      authorization: "Bearer valid-test-session",
+    });
     assert.equal(response.status, 503);
     const payload = await response.json();
     assert.equal(payload.error.code, "family_home_unavailable");

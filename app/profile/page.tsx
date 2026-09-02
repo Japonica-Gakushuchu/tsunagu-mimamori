@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AuthGate } from "../components/auth/AuthGate";
 import { ProfileScreen } from "../components/family/ProfileScreen";
 
 export const metadata: Metadata = {
@@ -7,6 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function ProfilePage() {
-  return <ProfileScreen />;
+  return <AuthGate><ProfileScreen /></AuthGate>;
 }
-

@@ -256,6 +256,10 @@ export function RecordsScreen() {
   );
   const today = initialToday;
   const [year, month] = selectedMonth.split("-").map(Number);
+  const selectedRecords = useMemo(
+    () => data?.records.filter((record) => record.date === selectedDate) ?? [],
+    [data, selectedDate],
+  );
 
   function selectMonth(amount: number) {
     const nextMonth = shiftMonth(selectedMonth, amount);
@@ -267,8 +271,6 @@ export function RecordsScreen() {
 
   function selectCalendarDate(date: string) {
     setSelectedDate(date);
-    const record = document.querySelector<HTMLElement>(`[data-record-date="${date}"]`);
-    record?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   return (
@@ -315,15 +317,15 @@ export function RecordsScreen() {
         <>
           <section className="family-panel records-panel" aria-labelledby="daily-records-title">
             <h2 id="daily-records-title" className="visually-hidden">日ごとの記録</h2>
-            {data.records.length === 0 ? (
+            {selectedRecords.length === 0 ? (
               <div className="records-empty-state" role="status">
                 <span aria-hidden="true">○</span>
-                <h2>{data.period_label}の記録はまだありません</h2>
-                <p>通話後に家族へ共有できる内容が保存されると、ここに表示されます。</p>
+                <h2>{formatRecordDate(selectedDate)}の記録はありません</h2>
+                <p>記録のある日はカレンダー上の印で確認できます。</p>
               </div>
             ) : (
               <div className="records-list">
-                {data.records.map((record, index) => (
+                {selectedRecords.map((record, index) => (
                   <details
                     className={`record-detail status-${record.status}`}
                     key={record.id}

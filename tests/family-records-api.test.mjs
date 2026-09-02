@@ -400,7 +400,8 @@ test("records UI fetches live data and contains no production mock fallback", as
   assert.match(screen, /Authorization: `Bearer \$\{session\.access_token\}`/);
   assert.match(screen, /記録を読み込んでいます/);
   assert.match(screen, /見守り対象がまだ登録されていません/);
-  assert.match(screen, /記録はまだありません/);
+  assert.match(screen, /記録はありません/);
+  assert.match(screen, /data\?\.records\.filter\(\(record\) => record\.date === selectedDate\)/);
   assert.match(screen, /家族の記録は表示していません/);
   assert.doesNotMatch(screen, /familyRecordsMock/);
   assert.match(route, /resolveFamilyHomeTarget/);

@@ -47,9 +47,25 @@ function RecordObservation({ item }: { item: DailyStateObservation }) {
 }
 
 export function RecordsScreen() {
-  const data = familyRecordsMock;
-  const selectedDays = [25, 26, 27, 28, 29, 30, 31];
+ const data = familyRecordsMock;
 
+function getWeekDays() {
+  const today = new Date();
+  const days = [];
+
+  for (let i = -3; i <= 3; i++) {
+    const date = new Date(today);
+    date.setDate(today.getDate() + i);
+
+    days.push({
+      day: date.getDate(),
+      weekday: ["日", "月", "火", "水", "木", "金", "土"][date.getDay()],
+      date,
+    });
+  }
+
+  return days;
+} 
   return (
     <FamilyScreenShell
       active="records"
@@ -57,17 +73,49 @@ export function RecordsScreen() {
       title="記録"
       description="その日の会話と、普段からの小さな変化を日付ごとに確認できます。"
     >
-      <section className="calendar-strip" aria-label="2026年8月の選択日">
-        <div className="calendar-month"><button type="button" aria-label="前の週">‹</button><strong>2026年8月</strong><button type="button" aria-label="次の週">›</button></div>
-        <div className="calendar-days">
-          {selectedDays.map((day, index) => (
-            <span key={day} className={day === 27 ? "is-selected" : ""}>
-              <small>{["火", "水", "木", "金", "土", "日", "月"][index]}</small>
-              <b>{day}</b>
-            </span>
-          ))}
-        </div>
-      </section>
+      ><section className="calendar-strip" aria-label="今週の選択日">
+  <div className="calendar-month">
+    <button type="button" aria-label="前の週">‹</button>
+
+    <strong>
+      {new Date().getFullYear()}年{new Date().getMonth() + 1}月
+    </strong>
+
+    <button type="button" aria-label="次の週">›</button>
+  </div>
+
+  <div className="calendar-days">
+    {(() => {
+      const today = new Date();
+      const days = [];
+
+      for (let i = -3; i <= 3; i++) {
+        const date = new Date(today);
+        date.setDate(today.getDate() + i);
+
+        days.push(date);
+      }
+
+      return days.map((date) => {
+        const isToday =
+          date.toDateString() === today.toDateString();
+
+        const weekday =
+          ["日", "月", "火", "水", "木", "金", "土"][date.getDay()];
+
+        return (
+          <span
+            key={date.toISOString()}
+            className={isToday ? "is-selected" : ""}
+          >
+            <small>{weekday}</small>
+            <b>{date.getDate()}</b>
+          </span>
+        );
+      });
+    })()}
+  </div>
+</section>
 
       <section className="family-panel records-panel" aria-labelledby="daily-records-title">
         <h2 id="daily-records-title" className="visually-hidden">日ごとの記録</h2>

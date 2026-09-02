@@ -1,6 +1,6 @@
 # MIMORIA（ミモリア）
 
-> 家族側アプリの刷新方針は [MIMORIA 家族側アプリ UI/UX設計](docs/family-app-ui.md) を参照してください。ホームと記録は認証済みのSupabase実データへ接続済みで、プロフィールと設定は現在モックです。
+> 家族側アプリの刷新方針は [MIMORIA 家族側アプリ UI/UX設計](docs/family-app-ui.md) を参照してください。ホーム・記録・プロフィール・設定は認証済みのSupabase実データへ接続済みです。
 
 「MIMORIA」は、離れて暮らす家族の会話をAIが預かり、次の電話へ運び、返事まで届けるインタラクティブモックです。
 
@@ -167,6 +167,26 @@ Authorization: Bearer <OBSERVATION_INGEST_KEY>
 Context本文はPrivateデータのままで、Transcript、UX Metrics、`public_trends` へは
 保存・転送しません。Gateway側では1.5秒・retryなしで取得し、失敗時はContextなしで
 通話を開始します。
+
+### Voice Agent向け家族設定
+
+Voice Gatewayは通話開始時に、電話番号から解決済みのsubjectだけを指定して
+次のserver間APIから設定を取得します。
+
+```text
+POST /api/internal/family-care-settings
+Authorization: Bearer <OBSERVATION_INGEST_KEY>
+{ "family_id": "...", "person_id": "..." }
+```
+
+APIとservice-role限定RPCの両方が `family_id + person_id` の所有関係を確認します。
+返すのは発信設定、AIの話速・人格・声、6分類の共有レベルだけです。氏名、電話番号、
+家族の認証情報、会話本文は返しません。Voice Gatewayは短いtimeoutで取得し、取得失敗や
+不正な応答では会話を既定設定で続け、家族への共有は抑制します。
+
+発信頻度・時間帯・不応答時の設定はAPI契約に含まれますが、このrepositoryには
+電話schedulerや再発信workerはありません。そのため、現時点では設定の保存・取得までで、
+自動発信や再発信を実行したとみなしてはいけません。
 
 ### Family Conversation Context Response（Step 4）
 

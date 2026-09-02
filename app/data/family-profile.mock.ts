@@ -11,6 +11,7 @@ export const familyProfileMock: FamilyProfilePayload = {
     gender_label: "女性",
     phone_number: "090-1234-5678",
     birthday: "1953年5月10日",
+    birth_date: "1953-05-10",
     location: "東京都世田谷区",
   },
   interests: ["家庭菜園", "演歌", "散歩"],
@@ -19,4 +20,3 @@ export const familyProfileMock: FamilyProfilePayload = {
   shared_memories: ["家庭菜園が好き", "孫の大学生活を気にしている"],
   private_memory_count: 3,
 };
-

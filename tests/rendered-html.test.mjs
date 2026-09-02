@@ -218,26 +218,41 @@ test("server-renders a privacy-safe records loading state without mock family da
   assert.doesNotMatch(html, /庭の手入れについて明るく/);
 });
 
-test("renders the profile while keeping AI-only memory contents private", async () => {
+test("server-renders a privacy-safe profile loading state", async () => {
   const response = await render("/profile");
   assert.equal(response.status, 200);
   const html = await response.text();
 
   for (const label of [
     "プロフィール",
-    "基本情報",
-    "家庭菜園",
-    "普段の生活",
-    "AIが覚えていること",
-    "家族にも共有されているMemory",
-    "AIだけが記憶している情報",
-    "内容は家族には表示されません",
+    "プロフィールを読み込んでいます",
+    "ログイン中のご家族に登録された情報を確認しています",
   ]) {
     assert.match(html, new RegExp(label), `missing profile content: ${label}`);
   }
-  assert.match(html, /3[\s\S]{0,20}件/);
-  assert.match(html, /src="\/mother-profile\.jpg"/);
-  assert.doesNotMatch(html, /\/_next\/image\?url=/);
+  assert.doesNotMatch(html, /家庭菜園|090-1234-5678|山田 和子/);
+  assert.doesNotMatch(html, /src="\/mother-profile\.jpg"/);
+});
+
+test("profile loads and saves scoped API data without a production mock", async () => {
+  const source = await readFile(
+    new URL("../app/components/family/ProfileScreen.tsx", import.meta.url),
+    "utf8",
+  );
+
+  assert.match(source, /fetch\("\/api\/family\/profile"/);
+  assert.match(source, /method:\s*"PATCH"/);
+  assert.match(source, /activeAuthUserId/);
+  assert.match(source, /onAuthStateChange/);
+  assert.match(source, /setProfile\(null\)/);
+  assert.match(source, /見守り対象がまだ登録されていません/);
+  assert.match(source, /プロフィール情報は表示していません/);
+  assert.match(source, /まだ登録されていません/);
+  assert.match(source, /保存中…/);
+  assert.match(source, /プロフィールを保存しました/);
+  assert.match(source, /保存できませんでした/);
+  assert.match(source, /AIだけが記憶している内容は、この画面でも取得・表示・更新しません/);
+  assert.doesNotMatch(source, /familyProfileMock/);
 });
 
 test("renders usable call, AI personality, and privacy settings", async () => {

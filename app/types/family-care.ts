@@ -101,10 +101,11 @@ export type FamilyNotification = {
 export type FamilyProfilePayload = {
   care_recipient: CareRecipient & {
     full_name: string;
-    age: number;
+    age: number | null;
     gender_label: string;
     phone_number: string;
     birthday: string;
+    birth_date: string | null;
     location: string;
   };
   interests: string[];
@@ -112,6 +113,20 @@ export type FamilyProfilePayload = {
   routines: string[];
   shared_memories: string[];
   private_memory_count: number;
+};
+
+export type FamilyProfileUpdateInput = {
+  display_name: string;
+  full_name: string;
+  relationship_label: string;
+  birth_date: string | null;
+  gender_label: string;
+  phone_number: string;
+  location: string;
+  interests: string[];
+  favorite_topics: string[];
+  routines: string[];
+  shared_memories: string[];
 };
 
 export type PrivacyShareLevel = "family_share" | "ai_only" | "confirm_before_share";

@@ -20,6 +20,26 @@ on conflict (id) do update set
   elderly_user_id = excluded.elderly_user_id,
   display_name = excluded.display_name;
 
+update public.person
+set
+  full_name = '山田 和子',
+  relationship_label = '母',
+  birth_date = date '1953-05-10',
+  gender_label = '女性',
+  phone_number = '090-1234-5678',
+  location = '東京都世田谷区',
+  interests = array['家庭菜園', '演歌', '散歩'],
+  favorite_topics = array['孫の話', '料理番組'],
+  routines = array[
+    '火曜日はスーパーへ買い物に行く',
+    '午前中に散歩へ出かける',
+    '家庭菜園の話をよくする'
+  ],
+  shared_memories = array['家庭菜園が好き', '孫の大学生活を気にしている'],
+  private_memory_count = 3,
+  updated_at = now()
+where id = '00000000-0000-4000-8000-000000000011';
+
 insert into public.conversation (
   id,
   elderly_user_id,

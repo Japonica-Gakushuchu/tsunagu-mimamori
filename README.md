@@ -67,7 +67,7 @@ http://localhost:3000/auth/callback
 
 `POST /api/internal/observations` は `observation.created.v1` の構造化Observationを受け取り、Supabaseの `observation` テーブルへ `source_event_id` 単位で冪等upsertします。保存後はDB triggerが同じ `family_id` の直近30日を再集計し、本文を含まない集計結果を `public_trends` へ保存します。
 
-認証にはserver間専用の `OBSERVATION_INGEST_KEY` を使用します。Bearer token、Supabase Secretともにブラウザへ渡さず、`NEXT_PUBLIC_` を付けないでください。
+認証には32〜1024文字のserver間専用 `OBSERVATION_INGEST_KEY` を使用します。Bearer token、Supabase Secretともにブラウザへ渡さず、`NEXT_PUBLIC_` を付けないでください。
 
 ```http
 POST /api/internal/observations

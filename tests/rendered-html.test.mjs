@@ -255,32 +255,14 @@ test("profile loads and saves scoped API data without a production mock", async 
   assert.doesNotMatch(source, /familyProfileMock/);
 });
 
-test("renders usable call, AI personality, and privacy settings", async () => {
+test("renders a privacy-safe settings loading state before account data is resolved", async () => {
   const response = await render("/settings");
   assert.equal(response.status, 200);
   const html = await response.text();
-
-  for (const label of [
-    "電話の設定",
-    "電話の頻度",
-    "出なかったとき",
-    "AIの設定",
-    "聞き上手",
-    "プライバシー設定",
-    "健康に関する一般的な話",
-    "個人的な悩み",
-    "家族への不満",
-    "金銭について",
-    "安全上重要な話",
-    "家族共有OK",
-    "AIのみ",
-    "本人確認後に共有",
-    "変更を保存",
-  ]) {
-    assert.match(html, new RegExp(label), `missing settings content: ${label}`);
-  }
-  assert.match(html, /type="radio"/);
-  assert.match(html, /<select/);
+  assert.match(html, /設定を読み込んでいます/);
+  assert.match(html, /ログイン中のご家族に登録された設定を確認しています/);
+  assert.doesNotMatch(html, /週3回/);
+  assert.doesNotMatch(html, /familySettingsMock/);
 });
 
 test("links all four family screens through the shared navigation", async () => {

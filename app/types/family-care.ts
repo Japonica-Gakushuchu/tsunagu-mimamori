@@ -160,3 +160,9 @@ export type FamilySettingsPayload = {
   };
   privacy: PrivacyCategorySetting[];
 };
+
+export type FamilySettingsPatch = {
+  call?: Partial<FamilySettingsPayload["call"]>;
+  ai?: Partial<FamilySettingsPayload["ai"]>;
+  privacy?: Array<Pick<PrivacyCategorySetting, "id" | "share_level">>;
+};

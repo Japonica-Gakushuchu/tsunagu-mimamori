@@ -1,6 +1,7 @@
 import { familyRecordsMock } from "../../data/family-records.mock";
 import type { CareStatus, DailyStateObservation, TrendState } from "../../types/family-care";
 import { FamilyScreenShell } from "./FamilyChrome";
+import { useState } from "react";
 
 const statusLabels: Record<CareStatus, string> = {
   normal: "普段通り",
@@ -49,6 +50,9 @@ function RecordObservation({ item }: { item: DailyStateObservation }) {
 export function RecordsScreen() {
   const data = familyRecordsMock;
 
+ const [weekOffset, setWeekOffset] = useState(0);
+  const [selectedDate, setSelectedDate] = useState(new Date());
+
   return (
     <FamilyScreenShell
       active="records"
@@ -56,44 +60,65 @@ export function RecordsScreen() {
       title="記録"
       description="その日の会話と、普段からの小さな変化を日付ごとに確認できます。"
     >
-      <section className="calendar-strip" aria-label="今週の選択日">
+      <<section className="calendar-strip" aria-label="今週の選択日">
   <div className="calendar-month">
-    <button type="button" aria-label="前の週">‹</button>
+    <button
+      type="button"
+      aria-label="前の週"
+      onClick={() => setWeekOffset((prev) => prev - 1)}
+    >
+      ‹
+    </button>
 
     <strong>
-      {new Date().getFullYear()}年{new Date().getMonth() + 1}月
+      {(() => {
+        const today = new Date();
+        today.setDate(today.getDate() + weekOffset * 7);
+
+        return `${today.getFullYear()}年${today.getMonth() + 1}月`;
+      })()}
     </strong>
 
-    <button type="button" aria-label="次の週">›</button>
+    <button
+      type="button"
+      aria-label="次の週"
+      onClick={() => setWeekOffset((prev) => prev + 1)}
+    >
+      ›
+    </button>
   </div>
 
   <div className="calendar-days">
     {(() => {
       const today = new Date();
+      const baseDate = new Date(today);
+      baseDate.setDate(today.getDate() + weekOffset * 7);
+
       const days = [];
 
       for (let i = -3; i <= 3; i++) {
-        const date = new Date(today);
-        date.setDate(today.getDate() + i);
-
+        const date = new Date(baseDate);
+        date.setDate(baseDate.getDate() + i);
         days.push(date);
       }
 
       return days.map((date) => {
-        const isToday =
-          date.toDateString() === today.toDateString();
+        const isSelected =
+          date.toDateString() === selectedDate.toDateString();
 
         const weekday =
           ["日", "月", "火", "水", "木", "金", "土"][date.getDay()];
 
         return (
-          <span
+          <button
+            type="button"
             key={date.toISOString()}
-            className={isToday ? "is-selected" : ""}
+            className={isSelected ? "is-selected" : ""}
+            onClick={() => setSelectedDate(date)}
           >
             <small>{weekday}</small>
             <b>{date.getDate()}</b>
-          </span>
+          </button>
         );
       });
     })()}
@@ -104,12 +129,17 @@ export function RecordsScreen() {
         <h2 id="daily-records-title" className="visually-hidden">日ごとの記録</h2>
 
         <div className="records-list">
-          {data.records.map((record, index) => (
+          {data.records
+          .filter((record) => {
+    const recordDate = new Date(`${record.date}T12:00:00+09:00`);
+    return recordDate.toDateString() === selectedDate.toDateString();
+  })
+  .map((record) => (
             <details className={`record-detail status-${record.status}`} key={record.id}>
               <summary>
                 <span className="record-status-mark" aria-hidden="true"><i /><i /><b /></span>
                 <span className="record-summary-copy">
-                  <small>{index === 0 ? "今日 " : ""}{formatRecordDate(record.date)}</small>
+                  <small>{formatRecordDate(record.date)}</small>
                   <strong>{statusLabels[record.status]}</strong>
                   <span>{formatCallTime(record.last_call.called_at)}・{formatDuration(record.last_call.duration_seconds)}の通話</span>
                 </span>

@@ -27,9 +27,9 @@ export const navItems: { id: ViewId; label: string; icon: string }[] = [
 
 export const resolutionSteps = [
   { id: "new", label: "和子さんの気がかり", detail: "「俊に渡したお小遣い、何に使ったのかね」", actor: "和子さん" },
-  { id: "waiting", label: "AIが意図を整理して質問", detail: "有意義に使えているか、俊さんへ都合のよいときに確認", actor: "つなぐ AI" },
+  { id: "waiting", label: "AIが意図を整理して質問", detail: "有意義に使えているか、俊さんへ都合のよいときに確認", actor: "MIMORIA AI" },
   { id: "answered", label: "俊さんが回答", detail: "ロボットの部品、本、交通費に使っているよ", actor: "山田 俊" },
-  { id: "scheduled", label: "次回の電話で伝達予定", detail: "回答を記憶し、自然な会話の中で和子さんへ", actor: "つなぐ AI" },
+  { id: "scheduled", label: "次回の電話で伝達予定", detail: "回答を記憶し、自然な会話の中で和子さんへ", actor: "MIMORIA AI" },
   { id: "completed", label: "会話が完結", detail: "「それならよかった」— 気がかりが安心に変わりました", actor: "和子さん" },
 ] as const;
 

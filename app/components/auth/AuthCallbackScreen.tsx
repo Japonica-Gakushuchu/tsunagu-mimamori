@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { safeReturnPath } from "../../lib/auth-navigation";
 import { getSupabaseBrowserClient } from "../../lib/supabase-browser";
-import { BrandMark } from "../family/FamilyChrome";
+import { MimoriaLogo } from "../family/FamilyChrome";
 
 export function AuthCallbackScreen() {
   const started = useRef(false);
@@ -41,7 +41,7 @@ export function AuthCallbackScreen() {
   return (
     <main className="login-page callback-page">
       <section className="callback-card" aria-live="polite">
-        <span className="callback-brand"><BrandMark /></span>
+        <span className="callback-brand"><MimoriaLogo variant="callback" /></span>
         {failed ? (
           <>
             <h1>ログインを完了できませんでした</h1>

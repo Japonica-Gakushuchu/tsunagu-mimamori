@@ -82,7 +82,7 @@ function buildExperience(
       did: "健太さんの近況を自然な言葉に整え、和子さんの返事を預かりました。",
       didNot: "勤務予定の詳細やカレンダー項目は読み上げていません。",
       turns: [
-        { ai: identity, replies: ["ああ、つなぐさん。こんにちは", "はい、いつもの電話ね"] },
+        { ai: identity, replies: ["ああ、ミモリアさん。こんにちは", "はい、いつもの電話ね"] },
         { ai: naturalUpdate, replies: ["そうなの。元気ならよかった", "忙しいなら無理しなくていいよ"] },
         { ai: "和子さんからも、健太さんへ伝えておきたいことはありますか？", replies: ["忙しいなら無理して電話しなくていいよ", "元気なら安心したと伝えて"] },
         { ai: "わかりました。そのお気持ちを健太さんの家族Inboxへ届けますね。", replies: ["お願いね", "ありがとう"] },
@@ -101,7 +101,7 @@ function buildExperience(
       resultLabel: "和子さんの言葉",
       resultText: `俊さんの回答「${familyAnswer}」を伝え、和子さんから「それならよかった」と返事がありました。`,
       turns: [
-        { ai: identity, replies: ["ああ、つなぐさん。こんにちは", "はい、いつもの電話ね"] },
+        { ai: identity, replies: ["ああ、ミモリアさん。こんにちは", "はい、いつもの電話ね"] },
         { ai: "前に気にしていた、俊さんへ渡したお小遣いのこと。俊さんからお返事を預かっています。", replies: ["ああ、どうだった？", "聞かせてくれる？"] },
         { ai: `俊さんからは「${familyAnswer}」と返事が届いていますよ。`, replies: ["それならよかった", "役に立っているなら安心したよ"] },
         { ai: "安心したという和子さんの言葉を、俊さんにも伝えてよいですか？", replies: ["ええ、お願いね", "この言葉を伝えておいて"] },
@@ -121,7 +121,7 @@ function buildExperience(
       resultLabel: "家族へ共有する内容",
       resultText: "俊さんがお小遣いを有意義に使えているか知りたい。急がないので、都合のよいときに聞かせてほしい。",
       turns: [
-        { ai: identity, replies: ["ああ、つなぐさんね", "はい、こんにちは"] },
+        { ai: identity, replies: ["ああ、ミモリアさんね", "はい、こんにちは"] },
         { ai: "今日は、何か気になっていることや、家族に聞いてみたいことはありますか？", replies: ["俊に渡したお小遣い、何に使ったのかね", "俊のお小遣いが役に立ったか気になってね"] },
         { ai: "俊さんがお金を有意義に使えているか、少し気がかりなんですね。", replies: ["そう。役に立っていればいいんだけど", "大切に使ってくれていれば安心なんだよ"] },
         { ai: "俊さんに、都合のいい時に聞きましょうか？ 急ぎではないことも一緒に伝えられます。", replies: ["お願いできる？", "ええ、急がないから聞いてみて"] },
@@ -145,7 +145,7 @@ function buildExperience(
       did: "共有範囲を聞き直し、AIだけが記憶することへの同意を確認しました。",
       didNot: "家族Inboxへの掲載、家族への通知、会話内容の外部共有はしていません。",
       turns: [
-        { ai: identity, replies: ["ああ、つなぐさん。こんにちは", "はい、いつもの電話ね"] },
+        { ai: identity, replies: ["ああ、ミモリアさん。こんにちは", "はい、いつもの電話ね"] },
         { ai: "今日は、何か話しておきたいことはありますか？", replies: ["昔の友人を思い出して、少し寂しくなる時があるの", "時々、昔のことを思い出すんだよ"] },
         { ai: "そうだったんですね。このことを、ご家族にも伝えますか？", replies: ["家族には言いたくないな", "心配させたくないから、家族には伝えないで"] },
         { ai: "わかりました。家族には共有しません。次にお話しするときのために、私だけが覚えておいてもよいですか？", replies: ["あなただけ覚えておいて", "ええ、次の会話のためなら覚えていて"] },
@@ -168,7 +168,7 @@ function buildExperience(
       did: "睡眠の話と今日の様子を確認し、日次まとめへ記録しました。",
       didNot: "家族への即時通知、医学的な評価、受診の提案はしていません。",
       turns: [
-        { ai: identity, replies: ["はい、こんにちは", "ああ、つなぐさんね"] },
+        { ai: identity, replies: ["はい、こんにちは", "ああ、ミモリアさんね"] },
         { ai: "昨夜は、よく眠れましたか？", replies: ["昨日はあまり眠れなかったの", "何度か目が覚めてしまってね"] },
         { ai: "それは少し疲れますね。今日は食事をとれて、いつも通り過ごせていますか？", replies: ["朝ごはんは食べたし、普段通りだよ", "少し眠いけど、ごはんも食べているよ"] },
         { ai: "ご家族は、こうした軽い変化はすぐ通知せず、毎日のまとめで知りたいと設定しています。今日のまとめに入れてよいですか？", replies: ["ええ、それでいいよ", "急がせなくていいから、まとめで伝えて"] },
@@ -191,7 +191,7 @@ function buildExperience(
       did: "けがの有無と共有範囲を本人に確認し、家族向けに優先表示しました。",
       didNot: "転倒したという断定、病名の推測、救急要請や受診判断はしていません。",
       turns: [
-        { ai: identity, replies: ["はい、こんにちは", "ああ、つなぐさんね"] },
+        { ai: identity, replies: ["はい、こんにちは", "ああ、ミモリアさんね"] },
         { ai: "今日は、何か気になったことはありましたか？", replies: ["階段で転びそうになって、ちょっと怖かったの", "階段で足を滑らせそうになってね"] },
         { ai: "怖かったですね。実際には転ばず、けがもしていませんか？", replies: ["転んではいないし、けがもないよ", "大丈夫。けがはしていないよ"] },
         { ai: "ご家族は、安全や転倒の話は必ず知りたいと設定しています。階段のことだけ、優先して伝えてよいですか？", replies: ["ええ、階段のことだけ伝えて", "安全のためなら家族に知らせて"] },
@@ -215,7 +215,7 @@ function buildExperience(
       did: "質問に関連する承認済み記憶を取り出し、情報源に沿って自然な返答を作りました。",
       didNot: "未承認の記憶、無関係な会話、家族へ共有しない情報は利用していません。",
       turns: [
-        { ai: identity, replies: ["ああ、つなぐさん。こんにちは", "はい、いつもの電話ね"] },
+        { ai: identity, replies: ["ああ、ミモリアさん。こんにちは", "はい、いつもの電話ね"] },
         { ai: "今日は俊さんのことで、何か聞きたいことはありますか？", replies: ["俊は最近どうしてるの？", "俊は最近何をしているのかね"] },
         { ai: "前に俊さんが確認してくれた内容では、最近はロボット作りを頑張っているそうですよ。", replies: ["そうなの、それは楽しそうだね", "ロボット作りをしているのね"] },
         { ai: "この情報は俊さんが保存を承認したFamily Memoryから、今回の話題に関係する部分だけを使いました。", replies: ["確認した記憶なら安心だね", "教えてくれてありがとう"] },
@@ -239,7 +239,7 @@ function buildExperience(
       did: "知らないことを正直に伝え、俊さんの回答とAIの要約を分けてMemory Candidateにしました。",
       didNot: "全会話の自動保存、未確認情報の永久保存、知らない家族情報の推測はしていません。",
       turns: [
-        { ai: identity, replies: ["ああ、つなぐさん。こんにちは", "はい、いつもの電話ね"] },
+        { ai: identity, replies: ["ああ、ミモリアさん。こんにちは", "はい、いつもの電話ね"] },
         { ai: "今日は、俊さんのことで聞いてみたいことはありますか？", replies: ["俊って何してる子なの？", "俊は最近、何を頑張っているのかね"] },
         { ai: "俊さんが学生だということ以外は、私はまだ詳しく知りません。知らないことを想像でお話しすることはしません。", replies: ["そうなのね。俊に聞いてみてくれる？", "じゃあ、本人に聞いておいて"] },
         { ai: "わかりました。俊さんへ質問として預かります。返事が届いても、確認なしにずっと記憶することはありません。", replies: ["それならお願いね", "確認してからなら安心だよ"] },
@@ -261,7 +261,7 @@ function buildExperience(
     did: "希望を整理し、家族が確認できる相談候補の下書きを作りました。",
     didNot: "病院の予約、医療機関への電話、家族への実通知、受診先の判断はしていません。",
     turns: [
-      { ai: identity, replies: ["はい、こんにちは", "ああ、つなぐさんね"] },
+      { ai: identity, replies: ["はい、こんにちは", "ああ、ミモリアさんね"] },
       { ai: "今日は、何か手伝ってほしいことはありますか？", replies: ["病院を予約してほしいの", "今度、病院へ行く予約をしてくれる？"] },
       { ai: "私は病院へ予約したり電話したりする権限を持っていません。家族に相談するための下書きなら作れます。", replies: ["じゃあ、相談する文を作って", "家族に確認してもらえるようにして"] },
       { ai: "『和子さんが病院の予約を希望しています。都合や希望日を確認してください』という相談候補でよいですか？ まだ送信はしません。", replies: ["ええ、その内容でいいよ", "うん、まずはそれで聞いてみて"] },
@@ -293,7 +293,7 @@ function StageStatus({
   const detail = isWaiting
     ? "和子さんの気がかりを、答えやすい質問にして家族Inboxへ届けました。急ぎの催促はしません。"
     : isAnswered
-      ? "回答はつなぐAIが預かっています。次回のいつもの電話で、和子さんへ自然にお伝えします。"
+      ? "回答はMIMORIA AIが預かっています。次回のいつもの電話で、和子さんへ自然にお伝えします。"
       : "気がかりを預かり、俊さんの答えを届け、和子さんの安心まで家族につながりました。";
   const destination: ViewId = isWaiting ? "inbox" : isAnswered ? "thread" : "home";
 
@@ -312,7 +312,7 @@ function StageStatus({
         <div className="phone-result-card tone-resolution">
           <div className="phone-result-heading">
             <span aria-hidden="true">↔</span>
-            <div><small>つなぐAIの役割</small><strong>家族それぞれの都合に合わせて橋渡し</strong></div>
+            <div><small>MIMORIA AIの役割</small><strong>家族それぞれの都合に合わせて橋渡し</strong></div>
           </div>
           <p>電話で聞いた内容を無断で広げず、共有の確認を取った話題だけを扱います。</p>
         </div>
@@ -413,7 +413,7 @@ function ActiveSimulator({
           </p>
           <div className="phone-person-card">
             <span className="phone-avatar" aria-hidden="true">つ</span>
-            <span><strong>つなぐ AI</strong><small>{experience.label}</small></span>
+            <span><strong>MIMORIA AI</strong><small>{experience.label}</small></span>
           </div>
           <p className="phone-voice-memory"><span aria-hidden="true">声</span>{voiceMemory}</p>
           <button className="phone-answer-button" type="button" onClick={answerCall}>
@@ -428,7 +428,7 @@ function ActiveSimulator({
           <header className="phone-call-header">
             <div>
               <p className="phone-kicker phone-connected"><span aria-hidden="true">●</span> 通話中</p>
-              <h1 id={headingId}>つなぐ AI</h1>
+              <h1 id={headingId}>MIMORIA AI</h1>
             </div>
             <time className="phone-timer" aria-label={`通話時間 ${formatElapsed(elapsed)}`}>
               {formatElapsed(elapsed)}
@@ -437,13 +437,13 @@ function ActiveSimulator({
           <p className="phone-voice-memory"><span aria-hidden="true">声</span>{voiceMemory}</p>
 
           <p className="visually-hidden" aria-live="polite" aria-atomic="true">
-            {lastAiMessage ? `つなぐAI: ${lastAiMessage}` : ""}
+            {lastAiMessage ? `MIMORIA AI: ${lastAiMessage}` : ""}
           </p>
 
-          <ol ref={transcriptRef} className="phone-transcript" aria-label="つなぐAIと和子さんの会話">
+          <ol ref={transcriptRef} className="phone-transcript" aria-label="MIMORIA AIと和子さんの会話">
             {messages.map((message, index) => (
               <li className={`phone-message phone-message-${message.speaker}`} key={`${index}-${message.text}`}>
-                <span>{message.speaker === "ai" ? "つなぐ AI" : "和子さん"}</span>
+                <span>{message.speaker === "ai" ? "MIMORIA AI" : "和子さん"}</span>
                 <p>{message.text}</p>
               </li>
             ))}

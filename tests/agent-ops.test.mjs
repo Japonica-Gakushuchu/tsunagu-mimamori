@@ -404,7 +404,7 @@ test("README documents the Family Memory Architecture and Scenario F", async () 
 test("Voice Personality keeps one recognizable AI voice instead of imitating family", async () => {
   const { screen, app, product } = await voiceSources();
   assert.equal(fixedVoiceIdentity.id, "tsunagu-default");
-  assert.equal(fixedVoiceIdentity.displayName, "つなぐ AI");
+  assert.equal(fixedVoiceIdentity.displayName, "MIMORIA AI");
   assert.match(fixedVoiceIdentity.disclosure, /AI/);
   assert.ok(fixedVoiceIdentity.immutableRules.some((rule) => /複製|模倣/.test(rule)));
   assert.ok(fixedVoiceIdentity.immutableRules.some((rule) => /なりすまし/.test(rule)));

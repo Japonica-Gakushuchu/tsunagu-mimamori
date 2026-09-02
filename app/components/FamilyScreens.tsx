@@ -81,7 +81,7 @@ export function HomeScreen({ scenario, onNavigate }: FamilyScreenProps) {
         </button>
       </section>
 
-      <ol className="connection-flow" aria-label="つなぐ便りの仕組み">
+      <ol className="connection-flow" aria-label="MIMORIAの仕組み">
         <li>
           <span className="flow-number" aria-hidden="true">1</span>
           <span><strong>AIから電話</strong><small>親は電話に出るだけ</small></span>

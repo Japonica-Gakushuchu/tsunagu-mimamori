@@ -18,13 +18,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Tsunagu｜今日の様子が、ひと目でわかる",
+  title: "MIMORIA｜今日の様子が、ひと目でわかる",
   description: "AIとの自然な電話から、離れて暮らすご家族の日々の様子と普段との変化をやさしくお届けします。",
-  metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(process.env.SITE_URL ?? "https://tsunagu-mimamori.vercel.app"),
   openGraph: {
-    title: "Tsunagu｜今日の様子が、ひと目でわかる",
+    title: "MIMORIA｜今日の様子が、ひと目でわかる",
     description: "離れていても、今日も大丈夫そうだと安心できる家族向け見守りサービス。",
-    images: [{ url: "/og.png", width: 1672, height: 941, alt: "Tsunagu 家族向け見守りサービス" }],
+    images: [{ url: "/og.png", width: 1693, height: 929, alt: "MIMORIA ミモリア 家族向け見守りサービス" }],
   },
   twitter: { card: "summary_large_image", images: ["/og.png"] },
   icons: {

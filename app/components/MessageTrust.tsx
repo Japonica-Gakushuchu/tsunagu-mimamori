@@ -264,7 +264,7 @@ export function TrustSettings() {
         <div>
           <p className="overline">電話に出る前から安心</p>
           <h2 id="caller-trust-title">毎回同じ番号からお電話します</h2>
-          <p>発信元「つなぐ便り」・番号 050-••••-2718（デモ）</p>
+          <p>発信元「MIMORIA」・番号 050-••••-2718（デモ）</p>
         </div>
         <div className="trust-registration">
           <span className="status-check" aria-hidden="true">✓</span>

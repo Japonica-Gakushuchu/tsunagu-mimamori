@@ -32,7 +32,9 @@ test("server-renders the family reassurance home", async () => {
 
   const html = await response.text();
   assert.match(html, /<html[^>]*lang="ja"/i);
-  assert.match(html, /<title>[^<]*Tsunagu[^<]*<\/title>/i);
+  assert.match(html, /<title>[^<]*MIMORIA[^<]*<\/title>/i);
+  assert.match(html, /src="\/mimoria-brand\.png"/);
+  assert.doesNotMatch(html, />Tsunagu</);
   assert.match(html, /お母さん/);
   assert.match(html, /最終通話[\s\S]{0,40}2026年8月27日[\s\S]{0,20}9:00/);
   assert.match(html, /普段通りです/);
@@ -50,6 +52,8 @@ test("renders a dedicated Google registration and login screen", async () => {
   const html = await response.text();
 
   assert.match(html, /Googleアカウントで/);
+  assert.match(html, /<title>[^<]*MIMORIA[^<]*<\/title>/i);
+  assert.match(html, /src="\/mimoria-brand\.png"/);
   assert.match(html, /Googleで登録・ログイン/);
   assert.match(html, /初めての方はGoogle認証の完了と同時にアカウントが作成/);
   assert.match(html, /Googleのパスワードは保存しません/);

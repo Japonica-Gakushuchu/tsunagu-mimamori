@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- Vercel serves these routes as generated static HTML. */
+import Image from "next/image";
 import type { ReactNode } from "react";
 
 export type FamilyNavId = "home" | "records" | "profile" | "settings";
@@ -15,12 +16,17 @@ const familyNavigation: Array<{
   { id: "settings", label: "設定", href: "/settings", icon: "settings" },
 ];
 
-export function BrandMark() {
+export function MimoriaLogo({ variant = "header" }: { variant?: "header" | "login" | "callback" }) {
   return (
-    <span className="tsunagu-mark" aria-hidden="true">
-      <i />
-      <i />
-      <b />
+    <span className={`mimoria-logo mimoria-logo-${variant}`} aria-hidden="true">
+      <Image
+        src="/mimoria-brand.png"
+        alt=""
+        width={1693}
+        height={929}
+        priority
+        unoptimized
+      />
     </span>
   );
 }
@@ -28,9 +34,8 @@ export function BrandMark() {
 export function FamilyHeader() {
   return (
     <header className="family-header">
-      <a className="family-brand" href="/" aria-label="Tsunagu ホーム">
-        <BrandMark />
-        <strong>Tsunagu</strong>
+      <a className="family-brand" href="/" aria-label="MIMORIA ホーム">
+        <MimoriaLogo />
       </a>
       <a className="notification-button" href="/records#notifications" aria-label="お知らせ">
         <span className="bell-icon" aria-hidden="true">

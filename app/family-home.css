@@ -187,3 +187,12 @@ body:has(.family-home-app){margin:0;padding:0;background:#f5f7f8;color:#102440}
   .conversation-summary-card summary small{font-size:20px}
   .summary-arrow{font-size:35px}
 }
+
+/* MIMORIA wordmark: preserve the supplied artwork and crop only its outer whitespace. */
+.mimoria-logo{position:relative;width:208px;height:48px;display:block;flex:none;overflow:hidden}
+.mimoria-logo img{position:absolute;left:-22px;top:-44px;width:250px;max-width:none;height:auto;mix-blend-mode:multiply}
+.mimoria-logo-login{width:250px;height:60px}
+.mimoria-logo-login img{left:-25px;top:-52px;width:300px}
+.mimoria-logo-callback{width:220px;height:52px}
+.mimoria-logo-callback img{left:-23px;top:-47px;width:265px}
+@media(max-width:600px){.mimoria-logo-header{width:180px;height:42px}.mimoria-logo-header img{left:-19px;top:-38px;width:216px}}

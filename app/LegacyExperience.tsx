@@ -52,9 +52,9 @@ export default function LegacyExperience() {
   return (
     <div className="app-shell resolution-app">
       <aside className="side-nav">
-        <button className="brand" onClick={() => navigate("home")} aria-label="つなぐ便り ホーム">
+        <button className="brand" onClick={() => navigate("home")} aria-label="MIMORIA ホーム">
           <span className="brand-symbol" aria-hidden="true">つ</span>
-          <span><strong>つなぐ便り</strong><small>家族の会話を、次へ</small></span>
+          <span><strong>MIMORIA</strong><small>家族の会話を、次へ</small></span>
         </button>
         <nav aria-label="メインメニュー">
           {navItems.map((item) => (
@@ -73,7 +73,7 @@ export default function LegacyExperience() {
 
       <div className="main-column">
         <header className="mobile-header">
-          <button className="brand" onClick={() => navigate("home")} aria-label="つなぐ便り ホーム"><span className="brand-symbol">つ</span><strong>つなぐ便り</strong></button>
+          <button className="brand" onClick={() => navigate("home")} aria-label="MIMORIA ホーム"><span className="brand-symbol">M</span><strong>MIMORIA</strong></button>
           <span className="demo-badge">体験デモ</span>
         </header>
 
@@ -104,7 +104,7 @@ export default function LegacyExperience() {
         </main>
 
         <footer className="app-footer">
-          <p>つなぐ便りは、家族間の会話を非同期につなぐ体験モックです。医療診断・救急対応・実電話発信は行いません。</p>
+          <p>MIMORIAは、家族間の会話を非同期につなぐ体験モックです。医療診断・救急対応・実電話発信は行いません。</p>
           <button type="button" className="footer-reset" onClick={restartResolution}>Scenario Aを最初から試す</button>
         </footer>
       </div>
@@ -119,4 +119,3 @@ export default function LegacyExperience() {
     </div>
   );
 }
-

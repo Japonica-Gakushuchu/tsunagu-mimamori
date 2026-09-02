@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { safeReturnPath } from "../../lib/auth-navigation";
 import { getSupabaseBrowserClient } from "../../lib/supabase-browser";
-import { BrandMark } from "../family/FamilyChrome";
+import { MimoriaLogo } from "../family/FamilyChrome";
 
 function loginErrorMessage(code: string | null) {
   if (code === "oauth") return "Googleログインを完了できませんでした。もう一度お試しください。";
@@ -60,15 +60,9 @@ export function GoogleLoginScreen() {
   return (
     <main className="login-page">
       <section className="login-card" aria-labelledby="login-title">
-        <Link className="login-brand" href="/" aria-label="Tsunagu ホーム">
-          <BrandMark />
-          <strong>Tsunagu</strong>
+        <Link className="login-brand" href="/" aria-label="MIMORIA ホーム">
+          <MimoriaLogo variant="login" />
         </Link>
-
-        <div className="login-welcome-mark" aria-hidden="true">
-          <span><i /><i /></span>
-          <b>✓</b>
-        </div>
 
         <p className="login-eyebrow">家族の見守りを、もっと身近に</p>
         <h1 id="login-title">Googleアカウントで<br />はじめましょう</h1>

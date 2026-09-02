@@ -276,7 +276,7 @@ export default function App() {
           </details>
         </section>
 
-        <p className="non-medical-note">Tsunaguは日々の会話から普段との変化をお伝えするサービスです。医療診断や緊急通報を行うものではありません。</p>
+        <p className="non-medical-note">MIMORIAは日々の会話から普段との変化をお伝えするサービスです。医療診断や緊急通報を行うものではありません。</p>
       </main>
 
       <FamilyBottomNavigation active="home" />

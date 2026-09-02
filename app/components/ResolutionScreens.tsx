@@ -369,13 +369,13 @@ export function ThreadScreen({
   const currentIndex = conversationStateOrder.indexOf(currentState);
   const isComplete = stage === "completed";
   const stateDetails: Record<ConversationState, { actor: string; detail: string }> = {
-    detected: { actor: "つなぐ AI", detail: "和子さんの発言から、解決できそうな気がかりを候補として検出" },
-    approval_pending: { actor: "つなぐ AI", detail: "「俊さんに、都合のよいときに聞いてみましょうか？」と本人へ確認" },
+    detected: { actor: "MIMORIA AI", detail: "和子さんの発言から、解決できそうな気がかりを候補として検出" },
+    approval_pending: { actor: "MIMORIA AI", detail: "「俊さんに、都合のよいときに聞いてみましょうか？」と本人へ確認" },
     approved: { actor: "和子さん", detail: "「お願い。このことだけ伝えて」と共有先と範囲を承認" },
     awaiting_family: { actor: "俊さん", detail: "急ぎではない質問として家族Inboxで回答待ち" },
     answer_received: { actor: "俊さん", detail: answer.trim() || "ロボットの部品、本、交通費に使っているよ" },
-    delivery_pending: { actor: "つなぐ AI", detail: "回答を保持し、次回の電話で自然に伝える準備が完了" },
-    delivered: { actor: "つなぐ AI", detail: "和子さんへ、俊さんのお金の使い道を返却" },
+    delivery_pending: { actor: "MIMORIA AI", detail: "回答を保持し、次回の電話で自然に伝える準備が完了" },
+    delivered: { actor: "MIMORIA AI", detail: "和子さんへ、俊さんのお金の使い道を返却" },
     resolved: { actor: "和子さん", detail: "「それならよかった」— 気がかりが安心に変わり、会話が完結" },
   };
 
@@ -407,7 +407,7 @@ export function ThreadScreen({
         <div className="thread-people" aria-label="会話に参加する人">
           <span><i aria-hidden="true">和</i>和子さん</span>
           <b aria-hidden="true">↔</b>
-          <span><i aria-hidden="true">AI</i>つなぐ AI</span>
+          <span><i aria-hidden="true">AI</i>MIMORIA AI</span>
           <b aria-hidden="true">↔</b>
           <span><i aria-hidden="true">俊</i>俊さん</span>
         </div>

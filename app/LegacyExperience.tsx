@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { navItems, scenarioCards, type ResolutionStage, type ScenarioId, type ViewId } from "./conversation-data";
 import { InboxScreen, ResolutionHome, ThreadScreen } from "./components/ResolutionScreens";
@@ -76,7 +75,7 @@ export default function LegacyExperience() {
         <div className="legacy-demo-banner" role="note" aria-label="体験デモ">
           <span className="demo-badge">体験デモ</span>
           <strong>架空の人物・山田 和子さん（祖母・78歳）のすべて仮データです</strong>
-          <Link href="/login">本番のログイン画面に戻る</Link>
+          <a href="/login">本番のログイン画面に戻る</a>
         </div>
         <header className="mobile-header">
           <button className="brand" onClick={() => navigate("home")} aria-label="MIMORIA ホーム"><span className="brand-symbol">M</span><strong>MIMORIA</strong></button>

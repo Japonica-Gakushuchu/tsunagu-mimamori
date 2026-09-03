@@ -79,10 +79,10 @@ export function GoogleLoginScreen() {
           <span>{isSubmitting ? "Googleへ移動しています…" : "Googleで登録・ログイン"}</span>
         </button>
 
-        <Link className="demo-login-link" href="/demo">
+        <a className="demo-login-link" href="/demo">
           <span>デモを見る</span>
           <small>Googleログインなしで体験できます</small>
-        </Link>
+        </a>
 
         <p className="login-note">
           初めての方はGoogle認証の完了と同時にアカウントが作成されます。

@@ -409,3 +409,17 @@ test("records UI fetches live data and contains no production mock fallback", as
   assert.match(service, /elderly_user_id: `eq\.\$\{scope\.elderlyUserId\}`/);
   assert.doesNotMatch(`${screen}\n${route}\n${service}`, /DEMO_(?:FAMILY|ELDERLY)/);
 });
+
+test("Vercel records wrapper exposes GET only", async () => {
+  const wrapper = await readFile(
+    new URL("../api/family/records.ts", import.meta.url),
+    "utf8",
+  );
+
+  assert.match(wrapper, /import \{ GET \} from "\.\.\/\.\.\/app\/api\/family\/records\/route\.js"/);
+  assert.match(wrapper, /request\.method !== "GET"/);
+  assert.match(wrapper, /status: 405/);
+  assert.match(wrapper, /Allow: "GET"/);
+  assert.match(wrapper, /return GET\(request\)/);
+  assert.doesNotMatch(wrapper, /PATCH|POST|PUT|DELETE/);
+});

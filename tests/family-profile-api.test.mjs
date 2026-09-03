@@ -280,3 +280,19 @@ test("profile migration enforces the complete care target and excludes private c
   assert.match(migration, /private_memory_count/);
   assert.doesNotMatch(migration, /private_memor(?:y|ies)_content/);
 });
+
+test("Vercel profile wrapper exposes GET and PATCH only", async () => {
+  const wrapper = await readFile(
+    new URL("../api/family/profile.ts", import.meta.url),
+    "utf8",
+  );
+
+  assert.match(wrapper, /import \{ GET, PATCH \} from "\.\.\/\.\.\/app\/api\/family\/profile\/route\.js"/);
+  assert.match(wrapper, /request\.method === "GET"/);
+  assert.match(wrapper, /return GET\(request\)/);
+  assert.match(wrapper, /request\.method === "PATCH"/);
+  assert.match(wrapper, /return PATCH\(request\)/);
+  assert.match(wrapper, /status: 405/);
+  assert.match(wrapper, /Allow: "GET, PATCH"/);
+  assert.doesNotMatch(wrapper, /POST|PUT|DELETE/);
+});

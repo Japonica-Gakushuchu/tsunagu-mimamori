@@ -54,8 +54,46 @@ test("renders a dedicated Google registration and login screen", async () => {
   assert.match(html, /<title>[^<]*MIMORIA[^<]*<\/title>/i);
   assert.match(html, /src="\/mimoria-brand\.png"/);
   assert.match(html, /Googleで登録・ログイン/);
+  assert.match(html, /href="\/demo"/);
+  assert.match(html, /デモを見る/);
+  assert.match(html, /Googleログインなしで体験できます/);
   assert.match(html, /初めての方はGoogle認証の完了と同時にアカウントが作成/);
   assert.match(html, /Googleのパスワードは保存しません/);
+});
+
+test("renders an isolated grandmother demo without Google login", async () => {
+  const demoSourceUrls = [
+    "../app/LegacyExperience.tsx",
+    "../app/conversation-data.ts",
+    "../app/agent-ops-data.ts",
+    "../app/components/ResolutionScreens.tsx",
+    "../app/components/PhoneSimulator.tsx",
+    "../app/components/MessageTrust.tsx",
+    "../app/components/OperationsScreens.tsx",
+    "../app/components/FamilyMemoryScreen.tsx",
+    "../app/components/VoicePersonalityScreen.tsx",
+    "../app/voice-personality-data.ts",
+  ];
+  const [response, ...demoSources] = await Promise.all([
+    render("/demo"),
+    ...demoSourceUrls.map((path) => readFile(new URL(path, import.meta.url), "utf8")),
+  ]);
+
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /<title>[^<]*体験デモ[^<]*MIMORIA[^<]*<\/title>/i);
+  assert.match(html, /<meta name="robots" content="noindex, nofollow"/i);
+  assert.match(html, /体験デモ/);
+  assert.match(html, /架空の人物/);
+  assert.match(html, /すべて仮データ/);
+  assert.match(html, /山田 和子/);
+  assert.match(html, /祖母・78歳/);
+  assert.match(html, /href="\/login"/);
+  assert.match(html, /本番のログイン画面に戻る/);
+  assert.doesNotMatch(
+    demoSources.join("\n"),
+    /supabase|createClient|getSupabaseBrowserClient|signInWithOAuth|fetch\(|localStorage|sessionStorage|cookieStore|document\.cookie|indexedDB|XMLHttpRequest|WebSocket|EventSource|sendBeacon|\/api\//i,
+  );
 });
 
 test("renders the unlinked authenticated PoC validation view without conversation text", async () => {

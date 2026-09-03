@@ -51,3 +51,7 @@
 /* Keep the growing operations navigation usable on shorter desktop screens. */
 .side-nav nav{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .side-foot{color:var(--muted);font-size:12px}.text-button{min-height:44px;padding:7px 10px}
+
+/* Keep the standalone demo visibly separate from signed-in family data. */
+.legacy-demo-banner{min-height:48px;padding:8px 24px;display:flex;align-items:center;justify-content:center;gap:12px;border-bottom:1px solid #eadbbc;background:var(--warm-soft);color:var(--warm);font-size:12px}.legacy-demo-banner .demo-badge{padding:4px 10px;border-radius:999px;background:#fff;color:var(--warm);font-size:11px;font-weight:850}.legacy-demo-banner strong{font-size:12px}.legacy-demo-banner a{margin-left:auto;color:var(--brand);font-weight:800;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:767px){.legacy-demo-banner{padding:9px 16px;flex-wrap:wrap;justify-content:flex-start}.legacy-demo-banner strong{flex:1;min-width:190px}.legacy-demo-banner a{width:100%;margin-left:0;text-align:right}}

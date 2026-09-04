@@ -22,15 +22,19 @@ function isExplicitLocalDemo(request: Request) {
     && (url.hostname === "localhost" || url.hostname === "127.0.0.1");
 }
 
-function isExplicitPublicJudgePreview(request: Request) {
+function isExplicitPublicJudgeDeployment(request: Request) {
   if (
     process.env.ALLOW_PUBLIC_JUDGE_DEMO !== "true"
-    || process.env.VERCEL_ENV !== "preview"
     || !process.env.VERCEL
   ) return false;
 
   const url = new URL(request.url);
-  return url.protocol === "https:" && url.hostname.endsWith(".vercel.app");
+  if (url.protocol !== "https:") return false;
+  if (process.env.VERCEL_ENV === "preview") {
+    return url.hostname.endsWith(".vercel.app");
+  }
+  return process.env.VERCEL_ENV === "production"
+    && url.hostname === "tsunagu-mimamori.vercel.app";
 }
 
 async function hashSafetyIdentifier(principal: string) {
@@ -53,8 +57,8 @@ export async function authorizeDemoApiRequest(request: Request): Promise<DemoApi
   const hasAuthorization = request.headers.has("authorization");
   const unauthenticatedPrincipal = isExplicitLocalDemo(request)
     ? "local-demo"
-    : isExplicitPublicJudgePreview(request)
-      ? "public-judge-preview"
+    : isExplicitPublicJudgeDeployment(request)
+      ? `public-judge-${process.env.VERCEL_ENV}`
       : null;
   if (!hasAuthorization && unauthenticatedPrincipal) {
     return {

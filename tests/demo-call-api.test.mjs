@@ -239,28 +239,42 @@ test("explicit public judge preview accepts an unauthenticated Vercel Preview re
   }
 });
 
-test("public judge flag does not bypass authentication in Vercel Production", async () => {
+test("public judge flag allows only the canonical Vercel Production domain", async () => {
   const saved = saveEnvironment();
   const originalFetch = globalThis.fetch;
   configureLocalDemo();
   process.env.ALLOW_PUBLIC_JUDGE_DEMO = "true";
   process.env.VERCEL = "1";
   process.env.VERCEL_ENV = "production";
-  let fetchCount = 0;
-  globalThis.fetch = async () => {
-    fetchCount += 1;
-    throw new Error("unauthenticated production must not fetch");
+  let safetyIdentifier = "";
+  globalThis.fetch = async (input, init) => {
+    assert.equal(String(input), "https://api.openai.com/v1/realtime/calls");
+    safetyIdentifier = new Headers(init?.headers).get("openai-safety-identifier") ?? "";
+    return new Response(answerSdp, { status: 201, headers: { "content-type": "application/sdp" } });
   };
 
   try {
-    const response = await apiRequest("/api/demo/realtime?personId=kazuko", {
+    const canonicalResponse = await apiRequest("/api/demo/realtime?personId=kazuko", {
       body: offerSdp,
       headers: { "content-type": "application/sdp" },
       origin: "https://tsunagu-mimamori.vercel.app",
     });
-    assert.equal(response.status, 503);
-    assert.equal((await response.json()).error.code, "authentication_not_configured");
-    assert.equal(fetchCount, 0);
+    assert.equal(canonicalResponse.status, 200);
+    assert.match(safetyIdentifier, /^[a-f0-9]{64}$/);
+
+    const generatedDomainResponse = await apiRequest(
+      "/api/demo/realtime?personId=kazuko",
+      {
+        body: offerSdp,
+        headers: { "content-type": "application/sdp" },
+        origin: "https://tsunagu-mimamori-random.vercel.app",
+      },
+    );
+    assert.equal(generatedDomainResponse.status, 503);
+    assert.equal(
+      (await generatedDomainResponse.json()).error.code,
+      "authentication_not_configured",
+    );
   } finally {
     globalThis.fetch = originalFetch;
     restoreEnvironment(saved);

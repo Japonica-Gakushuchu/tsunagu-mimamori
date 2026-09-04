@@ -42,7 +42,7 @@ Records → GET /api/family/records → auth user → resolve_family_home_target
 - `SUPABASE_SECRET_KEY`: server専用の現行Secret key
 - `SUPABASE_SERVICE_ROLE_KEY`: legacy service role keyを使う場合のみ設定
 - `ALLOW_LOCAL_DEMO_DATA`: ローカルで認証を設定せずdemoデータを確認するときだけ `true`
-- `ALLOW_PUBLIC_JUDGE_DEMO`: 審査用Vercel Previewを未ログインで公開するときだけ `true`（Productionでは無効）
+- `ALLOW_PUBLIC_JUDGE_DEMO`: 審査用Vercelデモを未ログインで公開するときだけ `true`（Productionでは `tsunagu-mimamori.vercel.app` のみに制限）
 - `DEMO_ELDERLY_USER_ID`: 上記ローカル確認専用のdemo user ID
 - `DEMO_FAMILY_ID`: 上記ローカル確認専用のfamily ID
 

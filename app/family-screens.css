@@ -38,12 +38,20 @@
 .record-detail:first-of-type{border-top:0}
 .record-detail>summary{min-height:91px;padding:12px 2px;display:flex;align-items:center;gap:12px;list-style:none;cursor:pointer}
 .record-detail>summary::-webkit-details-marker,.long-term-disclosure>summary::-webkit-details-marker,.compact-disclosure-summary::-webkit-details-marker,.settings-panel>summary::-webkit-details-marker{display:none}
-.record-status-mark{position:relative;width:45px;height:45px;flex:none;border:2.5px solid #2aa05a;border-radius:50%}
-.record-status-mark i{position:absolute;top:12px;width:4px;height:6px;border-radius:50%;background:#2aa05a}
-.record-status-mark i:first-child{left:10px}.record-status-mark i:nth-child(2){right:10px}
-.record-status-mark b{position:absolute;left:50%;bottom:8px;width:18px;height:9px;border-bottom:2.5px solid #2aa05a;border-radius:0 0 18px 18px;transform:translateX(-50%)}
-.record-detail.status-attention .record-status-mark{border-color:#efa900}.record-detail.status-attention .record-status-mark i{background:#efa900}.record-detail.status-attention .record-status-mark b{bottom:11px;height:0;border-color:#efa900;border-radius:2px}
-.record-detail.status-urgent_review .record-status-mark{border-color:#b97868}.record-detail.status-urgent_review .record-status-mark i{background:#b97868}.record-detail.status-urgent_review .record-status-mark b{bottom:11px;height:0;border-color:#b97868}
+/* Records reuses the home screen's status-face icon (see family-home.css) at a smaller size, so both screens always show the same expression per status.
+   Prefixed with .record-detail (and, where needed, the status modifier repeated on .status-face-sm) so these overrides always outrank family-home.css's
+   own mobile-breakpoint rules for the same class names — those are .status-face.status-normal .status-eye-left etc at equal 3-class specificity. */
+.record-detail .status-face-sm{width:45px;height:45px;border-width:2.5px}
+.record-detail .status-face-sm .status-eye{top:14px;width:5px;height:7px}
+.record-detail .status-face-sm .status-eye-left{left:10px}
+.record-detail .status-face-sm .status-eye-right{right:10px}
+.record-detail .status-face-sm .status-mouth{bottom:10px;width:20px;height:10px;border-bottom-width:3px;border-radius:0 0 16px 16px}
+.record-detail .status-face-sm.status-normal .status-eye{top:14px;width:6px;height:6px}
+.record-detail .status-face-sm.status-normal .status-eye-left{left:10px}
+.record-detail .status-face-sm.status-normal .status-eye-right{right:10px}
+.record-detail .status-face-sm.status-normal .status-mouth{bottom:8px;width:22px;height:12px;border:2px solid transparent;border-bottom-color:var(--green);border-radius:50%}
+.record-detail .status-face-sm.status-attention .status-mouth{bottom:10px;width:17px;height:0;border:0;border-bottom:2.5px solid #b8862f;border-radius:4px}
+.record-detail .status-face-sm.status-urgent_review .status-mouth{bottom:7px;width:17px;height:7px;border:0;border-top:2.5px solid #a55d4c;border-radius:50% 50% 0 0}
 .record-summary-copy{min-width:0;display:flex;flex:1;flex-direction:column}
 .record-summary-copy>small{order:-1;margin-bottom:2px;color:#223956;font-size:14px;font-weight:700}
 .record-summary-copy>strong{font-size:18px;line-height:1.45}
@@ -116,7 +124,7 @@
   .family-subpage-app{padding-bottom:25px}.family-subpage-main{gap:16px}.family-page-heading{padding:8px 4px 2px}.family-page-heading h1{font-size:28px}.family-panel{border-radius:20px}
   .panel-heading-row h2{font-size:24px}.panel-heading-row>small{font-size:13px}
   .calendar-month strong{font-size:16px}.calendar-days small{font-size:12px}.calendar-days b{font-size:14px}
-  .record-detail>summary{min-height:106px}.record-status-mark{width:52px;height:52px}.record-summary-copy>small{font-size:18px}.record-summary-copy>strong{font-size:23px}.record-summary-copy>span{font-size:18px}
+  .record-detail>summary{min-height:106px}.status-face-sm{width:52px;height:52px}.record-summary-copy>small{font-size:18px}.record-summary-copy>strong{font-size:23px}.record-summary-copy>span{font-size:18px}
   .record-body{padding:20px}.record-date-heading strong{font-size:21px}.record-date-heading span{font-size:16px}.record-observation strong{font-size:19px}.record-observation p{font-size:18px}.records-panel .source-tag{font-size:16px}.record-summary-section h3{font-size:21px}.record-summary-section p{font-size:18px}.record-summary-section li{font-size:16px}.record-insight strong,.record-insight p{font-size:18px}.record-insight small,.record-no-change{font-size:16px}
   .long-term-disclosure summary strong{font-size:20px}.long-term-disclosure summary small{font-size:17px}.trend-item strong{font-size:17px}.trend-item p{font-size:20px}.trend-item small{font-size:15px}
   .compact-disclosure-summary>span{font-size:20px}.compact-disclosure-summary>small{font-size:17px}.notification-item>div>span{font-size:17px}.notification-item p{font-size:18px}.notification-item small{font-size:15px}

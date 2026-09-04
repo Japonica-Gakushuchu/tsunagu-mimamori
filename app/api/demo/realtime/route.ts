@@ -37,9 +37,10 @@ export async function POST(request: Request) {
   if (!authorization.authorized) return authorization.response;
 
   const url = new URL(request.url);
+  const personIds = url.searchParams.getAll("personId");
   if (
-    url.searchParams.size !== 1
-    || url.searchParams.get("personId") !== DEMO_CALL_PERSON_ID
+    personIds.length !== 1
+    || personIds[0] !== DEMO_CALL_PERSON_ID
   ) {
     return errorResponse(403, "person_not_available");
   }

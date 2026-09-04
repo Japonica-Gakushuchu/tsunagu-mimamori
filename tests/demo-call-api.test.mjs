@@ -151,6 +151,26 @@ test("realtime demo rejects other people and oversized SDP before OpenAI", async
     assert.equal(wrongPerson.status, 403);
     assert.equal((await wrongPerson.json()).error.code, "person_not_available");
 
+    const duplicatePerson = await apiRequest(
+      "/api/demo/realtime?personId=kazuko&personId=kazuko",
+      {
+        body: offerSdp,
+        headers: { "content-type": "application/sdp" },
+      },
+    );
+    assert.equal(duplicatePerson.status, 403);
+    assert.equal((await duplicatePerson.json()).error.code, "person_not_available");
+
+    const vercelRewriteQuery = await apiRequest(
+      "/api/demo/realtime?personId=kazuko&path=demo%2Frealtime",
+      {
+        body: "{}",
+        headers: { "content-type": "application/json" },
+      },
+    );
+    assert.equal(vercelRewriteQuery.status, 400);
+    assert.equal((await vercelRewriteQuery.json()).error.code, "invalid_sdp");
+
     const oversized = await apiRequest("/api/demo/realtime?personId=kazuko", {
       body: `v=0\nm=audio ${"x".repeat(140_000)}`,
       headers: { "content-type": "application/sdp" },

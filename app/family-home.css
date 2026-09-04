@@ -227,3 +227,5 @@ body:has(.family-home-app){margin:0;padding:0;background:#f5f7f8;color:#102440}
 .demo-family-app .demo-highlights p:nth-child(1):after{background-image:url('/demo-highlight-meal.png')!important}
 .demo-family-app .demo-highlights p:nth-child(2):after{background-image:url('/demo-highlight-activity.png')!important}
 .demo-family-app .demo-highlights p:nth-child(3):after{background-image:url('/demo-highlight-mood.png')!important}
+/* Profile remains available from the bottom navigation. */
+.demo-family-app .person-summary:after{display:none!important}

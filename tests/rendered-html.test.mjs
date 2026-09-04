@@ -203,7 +203,8 @@ test("loads the family home API and fails closed without demo data", async () =>
   assert.match(app, /window\.setInterval/);
   assert.match(app, /visibilitychange/);
   assert.match(app, /setReport\(payload\)/);
-  assert.match(app, /見守り対象がまだ登録されていません/);
+  assert.match(app, /ファミリーIDを入力してください/);
+  assert.match(app, /fetch\("\/api\/family\/link"/);
   assert.match(app, /家族情報は表示していません/);
   assert.doesNotMatch(app, /familyHomeMock/);
   assert.doesNotMatch(app, /確認用のデモ表示に切り替えています/);

@@ -10,9 +10,10 @@
 
 ## Family Home Supabase MVP
 
-Home画面の「今日の様子」は、Googleログイン後にブラウザから同一originの `GET /api/family/home` を取得し、サーバー側APIがSupabase REST APIを読む構成です。ブラウザはSupabaseの公開キーだけを使用し、SupabaseのSecretはAPI routeだけで使用してclient bundleへは渡しません。APIはaccess tokenの `auth.users.id` から `family_account` を引き、割り当てられたfamily・person・elderly_userの所有関係をservice-role限定RPCで検証してから、その見守り対象だけを取得します。
+Home画面の「今日の様子」は、Googleログイン後にブラウザから同一originの `GET /api/family/home` を取得し、サーバー側APIがSupabase REST APIを読む構成です。未連携の家族は共有された `family_id` を一度入力します。サーバーはGoogle access tokenから得た `auth.users.id` とそのfamilyを結び、family内の唯一の見守り対象を自動解決します。ブラウザはSupabaseの公開キーだけを使用し、SupabaseのSecretはAPI routeだけで使用してclient bundleへは渡しません。
 
 ```text
+Google login → POST /api/family/link (shared family_id) → family_account
 Family Home → GET /api/family/home → auth user → family_account → person → elderly_user → Supabase
 ```
 

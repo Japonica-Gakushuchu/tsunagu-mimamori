@@ -65,6 +65,7 @@ test("renders the judge call demo without database persistence", async () => {
   const demoSourceUrls = [
     "../app/components/demo/DemoFamilyApp.tsx",
     "../app/components/demo/DemoCallExperience.tsx",
+    "../app/components/demo/DemoRecordsView.tsx",
     "../app/LegacyExperience.tsx",
     "../app/conversation-data.ts",
     "../app/agent-ops-data.ts",
@@ -102,6 +103,8 @@ test("renders the judge call demo without database persistence", async () => {
   assert.match(source, /previous_item_id/);
   assert.match(source, /今回のログを消去/);
   assert.match(source, /sessionStorage\.removeItem\(storageKey\)/);
+  assert.match(source, /AUGUST_2026_RECORDS/);
+  assert.match(source, /過去の記録/);
   assert.doesNotMatch(source, /localStorage|cookieStore|document\.cookie|indexedDB|XMLHttpRequest|sendBeacon|\/api\/internal\//i);
 });
 

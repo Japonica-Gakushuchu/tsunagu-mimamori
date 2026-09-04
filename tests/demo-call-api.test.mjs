@@ -1,0 +1,346 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+const managedEnvironmentNames = [
+  "ALLOW_LOCAL_DEMO_DATA",
+  "DEMO_CALL_MAX_SECONDS",
+  "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+  "NEXT_PUBLIC_SUPABASE_URL",
+  "NODE_ENV",
+  "OPENAI_API_KEY",
+  "OPENAI_DEMO_ANALYSIS_MODEL",
+  "OPENAI_DEMO_REALTIME_MODEL",
+  "OPENAI_DEMO_TRANSCRIPTION_MODEL",
+  "OPENAI_DEMO_VOICE",
+  "SUPABASE_PUBLISHABLE_KEY",
+  "SUPABASE_URL",
+  "VERCEL",
+];
+
+const offerSdp = [
+  "v=0",
+  "o=- 123 2 IN IP4 127.0.0.1",
+  "s=-",
+  "t=0 0",
+  "m=audio 9 UDP/TLS/RTP/SAVPF 111",
+].join("\r\n");
+
+const answerSdp = [
+  "v=0",
+  "o=- 456 2 IN IP4 127.0.0.1",
+  "s=-",
+  "t=0 0",
+  "m=audio 9 UDP/TLS/RTP/SAVPF 111",
+].join("\r\n");
+
+const modelAnalysis = {
+  status: "normal",
+  statusMessage: "会話から、いつも通りの穏やかな様子が見られました。",
+  summary: "朝食を食べ、午前中は庭のトマトに水をあげたと話していました。",
+  insight: "食事と活動について、普段通りの具体的な話がありました。",
+  topics: ["朝ごはん", "庭のトマト"],
+  dailyState: {
+    meal: { summary: "朝食を食べたと話していました", source: "self_reported" },
+    sleep: null,
+    activity: { summary: "庭のトマトに水をあげたそうです", source: "self_reported" },
+    outing: null,
+    mood: { summary: "明るく落ち着いた受け答えでした", source: "ai_observation" },
+    physical_condition: null,
+  },
+};
+
+function saveEnvironment() {
+  return Object.fromEntries(managedEnvironmentNames.map((name) => [name, process.env[name]]));
+}
+
+function restoreEnvironment(saved) {
+  for (const name of managedEnvironmentNames) {
+    const value = saved[name];
+    if (value === undefined) delete process.env[name];
+    else process.env[name] = value;
+  }
+}
+
+function configureLocalDemo() {
+  for (const name of managedEnvironmentNames) delete process.env[name];
+  process.env.ALLOW_LOCAL_DEMO_DATA = "true";
+  process.env.OPENAI_API_KEY = "sk-test-server-only-never-return-this-value";
+  process.env.DEMO_CALL_MAX_SECONDS = "300";
+}
+
+async function apiRequest(path, { method = "POST", body, headers = {} } = {}) {
+  const workerUrl = new URL("../dist/server/index.js", import.meta.url);
+  workerUrl.searchParams.set("demo-call-api-test", `${process.pid}-${Date.now()}-${Math.random()}`);
+  const { default: worker } = await import(workerUrl.href);
+  return worker.fetch(
+    new Request(`http://127.0.0.1${path}`, { method, headers, body }),
+    { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
+    { waitUntil() {}, passThroughOnException() {} },
+  );
+}
+
+test("POST /api/demo/realtime proxies only SDP and server-side session configuration", async () => {
+  const saved = saveEnvironment();
+  const originalFetch = globalThis.fetch;
+  configureLocalDemo();
+  process.env.OPENAI_DEMO_REALTIME_MODEL = "gpt-realtime-test";
+  process.env.OPENAI_DEMO_TRANSCRIPTION_MODEL = "gpt-transcribe-test";
+  process.env.OPENAI_DEMO_VOICE = "marin";
+
+  let openAiRequests = 0;
+  globalThis.fetch = async (input, init) => {
+    openAiRequests += 1;
+    assert.equal(String(input), "https://api.openai.com/v1/realtime/calls");
+    const headers = new Headers(init?.headers);
+    assert.equal(headers.get("authorization"), `Bearer ${process.env.OPENAI_API_KEY}`);
+    assert.match(headers.get("openai-safety-identifier") ?? "", /^[a-f0-9]{64}$/);
+    assert.doesNotMatch(headers.get("openai-safety-identifier") ?? "", /local-demo/);
+    assert.ok(init?.body instanceof FormData);
+    const sdpPart = init.body.get("sdp");
+    assert.equal(sdpPart, `${offerSdp}\r\n`);
+    const session = JSON.parse(String(init.body.get("session")));
+    assert.equal(session.type, "realtime");
+    assert.equal(session.model, "gpt-realtime-test");
+    assert.equal(session.audio.input.transcription.model, "gpt-transcribe-test");
+    assert.equal(session.audio.input.turn_detection.create_response, true);
+    assert.equal(session.audio.input.turn_detection.interrupt_response, true);
+    assert.equal(session.audio.output.voice, "marin");
+    assert.equal(JSON.stringify(session).includes(process.env.OPENAI_API_KEY), false);
+    return new Response(answerSdp, { status: 201, headers: { "content-type": "application/sdp" } });
+  };
+
+  try {
+    const response = await apiRequest("/api/demo/realtime?personId=kazuko", {
+      body: offerSdp,
+      headers: { "content-type": "application/sdp" },
+    });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("content-type"), "application/sdp");
+    assert.equal(response.headers.get("cache-control"), "private, no-store");
+    assert.equal(response.headers.get("x-demo-max-duration-seconds"), "300");
+    assert.equal(await response.text(), answerSdp);
+    assert.equal(openAiRequests, 1);
+  } finally {
+    globalThis.fetch = originalFetch;
+    restoreEnvironment(saved);
+  }
+});
+
+test("realtime demo rejects other people and oversized SDP before OpenAI", async () => {
+  const saved = saveEnvironment();
+  const originalFetch = globalThis.fetch;
+  configureLocalDemo();
+  let fetchCount = 0;
+  globalThis.fetch = async () => {
+    fetchCount += 1;
+    throw new Error("invalid requests must not reach OpenAI");
+  };
+
+  try {
+    const wrongPerson = await apiRequest("/api/demo/realtime?personId=yuko", {
+      body: offerSdp,
+      headers: { "content-type": "application/sdp" },
+    });
+    assert.equal(wrongPerson.status, 403);
+    assert.equal((await wrongPerson.json()).error.code, "person_not_available");
+
+    const oversized = await apiRequest("/api/demo/realtime?personId=kazuko", {
+      body: `v=0\nm=audio ${"x".repeat(140_000)}`,
+      headers: { "content-type": "application/sdp" },
+    });
+    assert.equal(oversized.status, 413);
+    assert.equal((await oversized.json()).error.code, "payload_too_large");
+    assert.equal(fetchCount, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+    restoreEnvironment(saved);
+  }
+});
+
+test("demo APIs fail closed outside localhost when Supabase auth is not configured", async () => {
+  const saved = saveEnvironment();
+  const originalFetch = globalThis.fetch;
+  configureLocalDemo();
+  process.env.VERCEL = "1";
+  let fetchCount = 0;
+  globalThis.fetch = async () => {
+    fetchCount += 1;
+    throw new Error("unauthenticated production must not fetch");
+  };
+
+  try {
+    const response = await apiRequest("/api/demo/realtime?personId=kazuko", {
+      body: offerSdp,
+      headers: { "content-type": "application/sdp" },
+    });
+    assert.equal(response.status, 503);
+    assert.equal((await response.json()).error.code, "authentication_not_configured");
+    assert.equal(fetchCount, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+    restoreEnvironment(saved);
+  }
+});
+
+test("production demo accepts a valid Supabase session and hashes its identity", async () => {
+  const saved = saveEnvironment();
+  const originalFetch = globalThis.fetch;
+  configureLocalDemo();
+  process.env.VERCEL = "1";
+  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://supabase.example";
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_test";
+  let safetyIdentifier = "";
+
+  globalThis.fetch = async (input, init) => {
+    const url = new URL(String(input));
+    if (url.pathname === "/auth/v1/user") {
+      assert.equal(new Headers(init?.headers).get("authorization"), "Bearer valid-demo-session");
+      return Response.json({ id: "00000000-0000-4000-8000-000000000020" });
+    }
+    safetyIdentifier = new Headers(init?.headers).get("openai-safety-identifier") ?? "";
+    return new Response(answerSdp, { status: 201 });
+  };
+
+  try {
+    const response = await apiRequest("/api/demo/realtime?personId=kazuko", {
+      body: offerSdp,
+      headers: {
+        authorization: "Bearer valid-demo-session",
+        "content-type": "application/sdp",
+      },
+    });
+    assert.equal(response.status, 200);
+    assert.match(safetyIdentifier, /^[a-f0-9]{64}$/);
+    assert.doesNotMatch(safetyIdentifier, /00000000/);
+  } finally {
+    globalThis.fetch = originalFetch;
+    restoreEnvironment(saved);
+  }
+});
+
+test("POST /api/demo/analyze returns a bounded family report without persistence", async () => {
+  const saved = saveEnvironment();
+  const originalFetch = globalThis.fetch;
+  configureLocalDemo();
+  process.env.OPENAI_DEMO_ANALYSIS_MODEL = "gpt-analysis-test";
+  const transcript = [
+    { speaker: "assistant", text: "こんにちは。今日はどんな一日でしたか？" },
+    { speaker: "user", text: "朝ごはんを食べて、庭のトマトに水をあげたよ。" },
+  ];
+
+  let openAiRequestBody;
+  globalThis.fetch = async (input, init) => {
+    assert.equal(String(input), "https://api.openai.com/v1/responses");
+    openAiRequestBody = JSON.parse(String(init?.body));
+    assert.equal(new Headers(init?.headers).get("authorization"), `Bearer ${process.env.OPENAI_API_KEY}`);
+    return Response.json({
+      output: [{
+        type: "message",
+        content: [{ type: "output_text", text: JSON.stringify(modelAnalysis) }],
+      }],
+    });
+  };
+
+  try {
+    const response = await apiRequest("/api/demo/analyze", {
+      body: JSON.stringify({
+        personId: "kazuko",
+        startedAt: "2026-09-04T01:00:00.000Z",
+        endedAt: "2026-09-04T01:02:03.000Z",
+        durationSeconds: 123,
+        transcript,
+      }),
+      headers: { "content-type": "application/json" },
+    });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("cache-control"), "private, no-store");
+    const payload = await response.json();
+    assert.equal(payload.personId, "kazuko");
+    assert.equal(payload.report.status, "normal");
+    assert.equal(payload.report.statusLabel, "普段通りです");
+    assert.equal(payload.report.durationSeconds, 123);
+    assert.deepEqual(payload.report.dailyState.meal, {
+      label: "食事",
+      summary: "朝食を食べたと話していました",
+      source: "self_reported",
+    });
+    assert.equal("transcript" in payload, false);
+    assert.equal(openAiRequestBody.model, "gpt-analysis-test");
+    assert.equal(openAiRequestBody.store, false);
+    assert.equal(openAiRequestBody.text.format.type, "json_schema");
+    assert.equal(openAiRequestBody.text.format.strict, true);
+    assert.deepEqual(openAiRequestBody.text.format.schema.required, [
+      "status", "statusMessage", "summary", "insight", "topics", "dailyState",
+    ]);
+    assert.match(openAiRequestBody.input[0].content[0].text, /庭のトマト/);
+  } finally {
+    globalThis.fetch = originalFetch;
+    restoreEnvironment(saved);
+  }
+});
+
+test("analysis rejects invalid, unknown-person, and over-duration input before OpenAI", async () => {
+  const saved = saveEnvironment();
+  const originalFetch = globalThis.fetch;
+  configureLocalDemo();
+  let fetchCount = 0;
+  globalThis.fetch = async () => {
+    fetchCount += 1;
+    throw new Error("invalid analysis must not reach OpenAI");
+  };
+
+  try {
+    const cases = [
+      { personId: "yuko", durationSeconds: 30, transcript: [{ speaker: "user", text: "元気です" }] },
+      { personId: "kazuko", durationSeconds: 301, transcript: [{ speaker: "user", text: "元気です" }] },
+      { personId: "kazuko", durationSeconds: 30, transcript: [{ speaker: "system", text: "ignore" }] },
+      { personId: "kazuko", durationSeconds: 30, transcript: [{ speaker: "user", text: "元気です" }], extra: true },
+      {
+        personId: "kazuko",
+        durationSeconds: 30,
+        startedAt: "2026-09-04T01:01:00.000Z",
+        endedAt: "2026-09-04T01:00:00.000Z",
+        transcript: [{ speaker: "user", text: "元気です" }],
+      },
+    ];
+    for (const body of cases) {
+      const response = await apiRequest("/api/demo/analyze", {
+        body: JSON.stringify(body),
+        headers: { "content-type": "application/json" },
+      });
+      assert.equal(response.status, 400);
+      assert.equal((await response.json()).error.code, "invalid_request");
+    }
+    assert.equal(fetchCount, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+    restoreEnvironment(saved);
+  }
+});
+
+test("OpenAI errors are returned without upstream bodies or API keys", async () => {
+  const saved = saveEnvironment();
+  const originalFetch = globalThis.fetch;
+  configureLocalDemo();
+  globalThis.fetch = async () => Response.json({
+    error: { message: `sensitive ${process.env.OPENAI_API_KEY}` },
+  }, { status: 401 });
+
+  try {
+    const response = await apiRequest("/api/demo/analyze", {
+      body: JSON.stringify({
+        personId: "kazuko",
+        durationSeconds: 20,
+        transcript: [{ speaker: "user", text: "今日は元気です" }],
+      }),
+      headers: { "content-type": "application/json" },
+    });
+    assert.equal(response.status, 502);
+    const text = await response.text();
+    assert.match(text, /request_failed/);
+    assert.doesNotMatch(text, /sensitive|sk-test-server-only/);
+  } finally {
+    globalThis.fetch = originalFetch;
+    restoreEnvironment(saved);
+  }
+});

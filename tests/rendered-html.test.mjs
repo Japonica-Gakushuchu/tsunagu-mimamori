@@ -61,9 +61,10 @@ test("renders a dedicated Google registration and login screen", async () => {
   assert.match(html, /Googleのパスワードは保存しません/);
 });
 
-test("renders an isolated grandmother demo without Google login", async () => {
+test("renders the judge call demo without database persistence", async () => {
   const demoSourceUrls = [
     "../app/components/demo/DemoFamilyApp.tsx",
+    "../app/components/demo/DemoCallExperience.tsx",
     "../app/LegacyExperience.tsx",
     "../app/conversation-data.ts",
     "../app/agent-ops-data.ts",
@@ -90,12 +91,18 @@ test("renders an isolated grandmother demo without Google login", async () => {
   assert.match(html, /祖母.*78.*歳/s);
   assert.match(html, /裕子さん/);
   assert.match(html, /敏夫さん/);
-  assert.match(html, /href="\/login"/);
-  assert.match(html, /本番のログインへ/);
-  assert.doesNotMatch(
-    demoSources.join("\n"),
-    /supabase|createClient|getSupabaseBrowserClient|signInWithOAuth|fetch\(|localStorage|sessionStorage|cookieStore|document\.cookie|indexedDB|XMLHttpRequest|WebSocket|EventSource|sendBeacon|\/api\//i,
-  );
+  assert.match(html, /AIとのコールデモを体験できます/);
+
+  const source = demoSources.join("\n");
+  assert.match(source, /RTCPeerConnection/);
+  assert.match(source, /\/api\/demo\/realtime/);
+  assert.match(source, /\/api\/demo\/analyze/);
+  assert.match(source, /sessionStorage/);
+  assert.match(source, /conversation\.item\.added/);
+  assert.match(source, /previous_item_id/);
+  assert.match(source, /今回のログを消去/);
+  assert.match(source, /sessionStorage\.removeItem\(storageKey\)/);
+  assert.doesNotMatch(source, /localStorage|cookieStore|document\.cookie|indexedDB|XMLHttpRequest|sendBeacon|\/api\/internal\//i);
 });
 
 test("renders the unlinked authenticated PoC validation view without conversation text", async () => {

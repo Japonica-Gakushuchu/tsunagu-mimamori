@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import type { FormEvent } from "react";
 import { FamilyConversationContextCard } from "./components/family/FamilyConversationContextCard";
 import { FamilyBottomNavigation, FamilyHeader } from "./components/family/FamilyChrome";
 import { getSupabaseBrowserClient } from "./lib/supabase-browser";
@@ -123,6 +124,9 @@ export default function App() {
   const [report, setReport] = useState<FamilyHomePayload | null>(null);
   const [loadState, setLoadState] = useState<FamilyHomeLoadState>("loading");
   const [retryNonce, setRetryNonce] = useState(0);
+  const [familyId, setFamilyId] = useState("");
+  const [linkingFamily, setLinkingFamily] = useState(false);
+  const [familyLinkError, setFamilyLinkError] = useState("");
   const activeAuthUserId = useRef<string | null>(null);
 
   useEffect(() => {
@@ -214,6 +218,38 @@ export default function App() {
     };
   }, [retryNonce]);
 
+  async function linkFamily(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setFamilyLinkError("");
+    setLinkingFamily(true);
+    try {
+      const session = (await getSupabaseBrowserClient()?.auth.getSession())?.data.session;
+      if (!session?.access_token) {
+        setLoadState("authentication_required");
+        return;
+      }
+      const response = await fetch("/api/family/link", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ family_id: familyId.trim() }),
+      });
+      if (!response.ok) {
+        const payload = await response.json() as { error?: { message?: string } };
+        setFamilyLinkError(payload.error?.message ?? "連携できませんでした。");
+        return;
+      }
+      setLoadState("loading");
+      setRetryNonce((value) => value + 1);
+    } catch {
+      setFamilyLinkError("通信状態を確認して、もう一度お試しください。");
+    } finally {
+      setLinkingFamily(false);
+    }
+  }
+
   if (!report) {
     return (
       <div className="family-home-app">
@@ -230,8 +266,14 @@ export default function App() {
             {loadState === "unassigned" ? (
               <>
                 <span className="home-data-state-mark" aria-hidden="true">＋</span>
-                <h1>見守り対象がまだ登録されていません</h1>
-                <p>ログインは完了しています。ご家族と見守り対象の登録について、MIMORIAの管理者へお問い合わせください。</p>
+                <h1>ファミリーIDを入力してください</h1>
+                <p>ご家族と共有しているファミリーIDを入力すると、このGoogleアカウントで見守り情報を確認できます。</p>
+                <form className="family-link-form" onSubmit={linkFamily}>
+                  <label htmlFor="family-id">ファミリーID</label>
+                  <input id="family-id" name="family-id" value={familyId} onChange={(event) => setFamilyId(event.target.value)} autoComplete="off" required placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" />
+                  <button className="home-data-state-action" type="submit" disabled={linkingFamily}>{linkingFamily ? "連携しています…" : "家族と連携する"}</button>
+                  {familyLinkError ? <p className="family-link-error" role="alert">{familyLinkError}</p> : null}
+                </form>
               </>
             ) : null}
             {loadState === "authentication_required" ? (

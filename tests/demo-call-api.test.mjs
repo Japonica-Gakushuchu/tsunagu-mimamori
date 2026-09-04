@@ -3,6 +3,7 @@ import test from "node:test";
 
 const managedEnvironmentNames = [
   "ALLOW_LOCAL_DEMO_DATA",
+  "ALLOW_PUBLIC_JUDGE_DEMO",
   "DEMO_CALL_MAX_SECONDS",
   "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
   "NEXT_PUBLIC_SUPABASE_URL",
@@ -15,6 +16,7 @@ const managedEnvironmentNames = [
   "SUPABASE_PUBLISHABLE_KEY",
   "SUPABASE_URL",
   "VERCEL",
+  "VERCEL_ENV",
 ];
 
 const offerSdp = [
@@ -68,12 +70,17 @@ function configureLocalDemo() {
   process.env.DEMO_CALL_MAX_SECONDS = "300";
 }
 
-async function apiRequest(path, { method = "POST", body, headers = {} } = {}) {
+async function apiRequest(path, {
+  method = "POST",
+  body,
+  headers = {},
+  origin = "http://127.0.0.1",
+} = {}) {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("demo-call-api-test", `${process.pid}-${Date.now()}-${Math.random()}`);
   const { default: worker } = await import(workerUrl.href);
   return worker.fetch(
-    new Request(`http://127.0.0.1${path}`, { method, headers, body }),
+    new Request(`${origin}${path}`, { method, headers, body }),
     { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
     { waitUntil() {}, passThroughOnException() {} },
   );
@@ -172,6 +179,64 @@ test("demo APIs fail closed outside localhost when Supabase auth is not configur
     const response = await apiRequest("/api/demo/realtime?personId=kazuko", {
       body: offerSdp,
       headers: { "content-type": "application/sdp" },
+    });
+    assert.equal(response.status, 503);
+    assert.equal((await response.json()).error.code, "authentication_not_configured");
+    assert.equal(fetchCount, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+    restoreEnvironment(saved);
+  }
+});
+
+test("explicit public judge preview accepts an unauthenticated Vercel Preview request", async () => {
+  const saved = saveEnvironment();
+  const originalFetch = globalThis.fetch;
+  configureLocalDemo();
+  process.env.ALLOW_PUBLIC_JUDGE_DEMO = "true";
+  process.env.VERCEL = "1";
+  process.env.VERCEL_ENV = "preview";
+  let safetyIdentifier = "";
+
+  globalThis.fetch = async (input, init) => {
+    assert.equal(String(input), "https://api.openai.com/v1/realtime/calls");
+    safetyIdentifier = new Headers(init?.headers).get("openai-safety-identifier") ?? "";
+    return new Response(answerSdp, { status: 201, headers: { "content-type": "application/sdp" } });
+  };
+
+  try {
+    const response = await apiRequest("/api/demo/realtime?personId=kazuko", {
+      body: offerSdp,
+      headers: { "content-type": "application/sdp" },
+      origin: "https://judge-preview.vercel.app",
+    });
+    assert.equal(response.status, 200);
+    assert.match(safetyIdentifier, /^[a-f0-9]{64}$/);
+    assert.doesNotMatch(safetyIdentifier, /public-judge-preview/);
+  } finally {
+    globalThis.fetch = originalFetch;
+    restoreEnvironment(saved);
+  }
+});
+
+test("public judge flag does not bypass authentication in Vercel Production", async () => {
+  const saved = saveEnvironment();
+  const originalFetch = globalThis.fetch;
+  configureLocalDemo();
+  process.env.ALLOW_PUBLIC_JUDGE_DEMO = "true";
+  process.env.VERCEL = "1";
+  process.env.VERCEL_ENV = "production";
+  let fetchCount = 0;
+  globalThis.fetch = async () => {
+    fetchCount += 1;
+    throw new Error("unauthenticated production must not fetch");
+  };
+
+  try {
+    const response = await apiRequest("/api/demo/realtime?personId=kazuko", {
+      body: offerSdp,
+      headers: { "content-type": "application/sdp" },
+      origin: "https://tsunagu-mimamori.vercel.app",
     });
     assert.equal(response.status, 503);
     assert.equal((await response.json()).error.code, "authentication_not_configured");

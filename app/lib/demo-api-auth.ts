@@ -22,6 +22,17 @@ function isExplicitLocalDemo(request: Request) {
     && (url.hostname === "localhost" || url.hostname === "127.0.0.1");
 }
 
+function isExplicitPublicJudgePreview(request: Request) {
+  if (
+    process.env.ALLOW_PUBLIC_JUDGE_DEMO !== "true"
+    || process.env.VERCEL_ENV !== "preview"
+    || !process.env.VERCEL
+  ) return false;
+
+  const url = new URL(request.url);
+  return url.protocol === "https:" && url.hostname.endsWith(".vercel.app");
+}
+
 async function hashSafetyIdentifier(principal: string) {
   const bytes = new TextEncoder().encode(`mimoria-judge-demo:${principal}`);
   const digest = await crypto.subtle.digest("SHA-256", bytes);
@@ -40,10 +51,15 @@ export async function authorizeDemoApiRequest(request: Request): Promise<DemoApi
   }
 
   const hasAuthorization = request.headers.has("authorization");
-  if (!hasAuthorization && isExplicitLocalDemo(request)) {
+  const unauthenticatedPrincipal = isExplicitLocalDemo(request)
+    ? "local-demo"
+    : isExplicitPublicJudgePreview(request)
+      ? "public-judge-preview"
+      : null;
+  if (!hasAuthorization && unauthenticatedPrincipal) {
     return {
       authorized: true,
-      safetyIdentifier: await hashSafetyIdentifier("local-demo"),
+      safetyIdentifier: await hashSafetyIdentifier(unauthenticatedPrincipal),
     };
   }
 

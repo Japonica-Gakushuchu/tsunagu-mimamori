@@ -33,8 +33,15 @@ function isExplicitPublicJudgeDeployment(request: Request) {
   if (process.env.VERCEL_ENV === "preview") {
     return url.hostname.endsWith(".vercel.app");
   }
-  return process.env.VERCEL_ENV === "production"
-    && url.hostname === "tsunagu-mimamori.vercel.app";
+  if (process.env.VERCEL_ENV !== "production") return false;
+
+  // Production projects may use either their custom domain or Vercel's
+  // team-scoped production alias. Keep the public demo limited to the URL
+  // Vercel declares as this project's production endpoint.
+  const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL?.toLowerCase();
+  return productionHost
+    ? url.hostname === productionHost
+    : url.hostname === "tsunagu-mimamori.vercel.app";
 }
 
 async function hashSafetyIdentifier(principal: string) {

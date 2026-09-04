@@ -89,7 +89,7 @@ test("renders an isolated grandmother demo without Google login", async () => {
   assert.match(html, /山田 和子/);
   assert.match(html, /祖母・78歳/);
   assert.match(html, /href="\/login"/);
-  assert.match(html, /本番のログイン画面に戻る/);
+  assert.match(html, /本番のログインへ/);
   assert.doesNotMatch(
     demoSources.join("\n"),
     /supabase|createClient|getSupabaseBrowserClient|signInWithOAuth|fetch\(|localStorage|sessionStorage|cookieStore|document\.cookie|indexedDB|XMLHttpRequest|WebSocket|EventSource|sendBeacon|\/api\//i,

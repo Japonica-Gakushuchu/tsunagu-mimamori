@@ -39,9 +39,12 @@ function isExplicitPublicJudgeDeployment(request: Request) {
   // team-scoped production alias. Keep the public demo limited to the URL
   // Vercel declares as this project's production endpoint.
   const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL?.toLowerCase();
-  return productionHost
-    ? url.hostname === productionHost
-    : url.hostname === "tsunagu-mimamori.vercel.app";
+  const allowedProductionHosts = new Set([
+    "tsunagu-mimamori.vercel.app",
+    "tsunagu-mimamori-kodaira-shun.vercel.app",
+    productionHost,
+  ]);
+  return allowedProductionHosts.has(url.hostname);
 }
 
 async function hashSafetyIdentifier(principal: string) {

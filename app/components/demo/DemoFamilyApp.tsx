@@ -74,14 +74,73 @@ function Home({ person, onProfile }: { person: DemoPerson; onProfile: () => void
 
 function DemoProfile({ person }: { person: DemoPerson }) { return <><header className="family-page-heading"><h1>プロフィール</h1><p>見守り対象の基本情報と、会話に活かす内容を確認できます。</p></header><section className="family-panel profile-hero"><Image className="demo-profile-photo demo-profile-photo-large" src={person.photo} alt={`${person.name}のプロフィール写真`} width={120} height={120} unoptimized /><h2>{person.fullName}さん</h2><p>{person.relation}・{person.age}歳 {person.location}</p></section><section className="family-panel profile-info-panel"><div className="panel-heading-row"><h2>基本情報</h2></div><dl className="profile-info-list"><div><dt>氏名</dt><dd>{person.fullName}</dd></div><div><dt>電話番号</dt><dd>090-1234-5678</dd></div><div><dt>居住地</dt><dd>{person.location}</dd></div></dl></section><section className="family-panel interests-panel"><div className="panel-heading-row"><h2>好きなこと・話題</h2></div><div className="interest-group"><ul>{person.topics.map((topic) => <li key={topic}>{topic}</li>)}</ul></div></section><p className="demo-settings-note">デモではプロフィールの変更・保存はできません。</p></>; }
 
-function DemoSettings({ person }: { person: DemoPerson }) { return <><header className="family-page-heading"><h1>設定</h1><p>{person.name}への電話や、家族への共有方法を設定できます。</p></header><section className="family-panel settings-panel"><details open><summary><span className="settings-title-line"><h2>電話の設定</h2><b>⌃</b></span><span className="settings-preview">週3回・午前9:00〜11:00・1回5分</span></summary><div className="settings-expanded"><div className="settings-row"><span>電話の頻度</span><select disabled defaultValue="週3回" aria-label="電話の頻度"><option>週3回</option></select></div><div className="settings-row"><span>電話の時間帯</span><select disabled defaultValue="9:00〜11:00" aria-label="電話の時間帯"><option>9:00〜11:00</option></select></div></div></details></section><section className="family-panel settings-panel"><details open><summary><span className="settings-title-line"><h2>AIの設定</h2><b>⌃</b></span><span className="settings-preview">家族公認サポーター</span></summary><div className="settings-expanded"><p>{person.name}に合わせた会話内容を分析し、家族に共有します。</p></div></details></section><p className="demo-settings-note">デモでは設定の変更・保存はできません。</p></>; }
+function DemoSettings({ person }: { person: DemoPerson }) { return <><header className="family-page-heading"><h1>設定</h1><p>{person.name}への電話や、家族への共有方法を設定できます。</p></header><p className="demo-settings-note">デモでは設定の変更・保存はできません。</p><details className="family-panel settings-panel" open><summary><span className="settings-title-line"><h2>電話の設定</h2><b>⌃</b></span><span className="settings-preview">週3回・午前9:00〜11:00・1回5分</span></summary><div className="settings-expanded"><div className="settings-row"><span>電話の頻度</span><select disabled defaultValue="週3回" aria-label="電話の頻度"><option>週3回</option></select></div><div className="settings-row"><span>電話の時間帯</span><select disabled defaultValue="9:00〜11:00" aria-label="電話の時間帯"><option>9:00〜11:00</option></select></div></div></details><details className="family-panel settings-panel" open><summary><span className="settings-title-line"><h2>AIの設定</h2><b>⌃</b></span><span className="settings-preview">家族公認サポーター</span></summary><div className="settings-expanded"><p>{person.name}に合わせた会話内容を分析し、家族に共有します。</p></div></details></>; }
+
+type RecordEntry = { status: DemoPerson["status"]; statusLabel: string; statusMessage: string; time: string; meal: string; activity: string; moodNote: string; summary: string };
+
+const AUGUST_YEAR = 2026;
+const AUGUST_MONTH_INDEX = 7; // August, 0-indexed
+
+const augustRecords: Record<string, Record<number, RecordEntry>> = {
+  kazuko: {
+    3: { status: "normal", statusLabel: "普段通りです", statusMessage: "会話から、いつも通りの様子が見られました。", time: "09:02・4分48秒の通話", meal: "朝ごはんに焼き魚と味噌汁をしっかり食べたそうです", activity: "涼しい時間を選んで庭の水やりをしたと話していました", moodNote: "声の調子も落ち着いていて、いつも通りの様子でした", summary: "朝食をしっかり摂り、庭の水やりを日課にしていると話していました。声の調子も普段通りでした。" },
+    5: { status: "normal", statusLabel: "普段通りです", statusMessage: "会話から、いつも通りの様子が見られました。", time: "09:00・5分15秒の通話", meal: "パンと果物の朝ごはんだったそうです", activity: "午前中に近所のスーパーへ買い物に出かけたと話していました", moodNote: "買い物の話を楽しそうにしていました", summary: "買い物に出かけたことを楽しそうに話していました。体調について気になる話はありませんでした。" },
+    7: { status: "normal", statusLabel: "普段通りです", statusMessage: "会話から、いつも通りの様子が見られました。", time: "09:03・4分52秒の通話", meal: "朝ごはんはしっかり食べたと話していました", activity: "夕方に近所を散歩したそうです", moodNote: "落ち着いた様子で、笑い声も聞かれました", summary: "散歩に出かけたことを話し、笑い声も聞かれました。普段通りの様子です。" },
+    10: { status: "normal", statusLabel: "普段通りです", statusMessage: "会話から、いつも通りの様子が見られました。", time: "09:01・5分06秒の通話", meal: "朝ごはんに卵料理を食べたそうです", activity: "庭の野菜の様子を見て回ったと話していました", moodNote: "野菜の生長を嬉しそうに話していました", summary: "庭の野菜が育っている様子を嬉しそうに話していました。体調に変わりはないとのことでした。" },
+    12: { status: "normal", statusLabel: "普段通りです", statusMessage: "会話から、いつも通りの様子が見られました。", time: "09:00・4分40秒の通話", meal: "朝ごはんをしっかり食べたと話していました", activity: "テレビで演歌番組を見たと話していました", moodNote: "歌の話を楽しそうにしていました", summary: "好きな演歌番組を見たことを楽しそうに話していました。体調に変わりはありませんでした。" },
+    14: { status: "normal", statusLabel: "普段通りです", statusMessage: "会話から、いつも通りの様子が見られました。", time: "09:02・5分30秒の通話", meal: "朝ごはんはいつも通りだったそうです", activity: "孫から電話があったことを嬉しそうに話していました", moodNote: "声が明るく、笑顔が想像できる様子でした", summary: "孫からの電話が嬉しかったと話していました。体調について気になる様子はありませんでした。" },
+    17: { status: "normal", statusLabel: "普段通りです", statusMessage: "会話から、いつも通りの様子が見られました。", time: "09:01・4分55秒の通話", meal: "朝ごはんをしっかり食べたそうです", activity: "涼しい時間に庭の手入れをしたと話していました", moodNote: "落ち着いた様子でした", summary: "庭の手入れをしたことを話していました。体調に変わりはありませんでした。" },
+    19: { status: "attention", statusLabel: "少し気になる変化", statusMessage: "暑さの影響か、いつもより食欲が少なく、少し疲れた様子が見られました。", time: "09:04・5分10秒の通話", meal: "暑さのせいか、朝ごはんはいつもより少なめだったそうです", activity: "日中は外出を控えて家で過ごしたと話していました", moodNote: "「今日は暑いから」と少し疲れた様子の声でした", summary: "暑さで食欲が少し落ち、外出も控えたと話していました。普段より少し疲れた様子でした。" },
+    21: { status: "normal", statusLabel: "普段通りです", statusMessage: "会話から、いつも通りの様子が見られました。", time: "09:00・4分58秒の通話", meal: "朝ごはんはしっかり食べたと話していました", activity: "涼しくなった夕方に散歩に出かけたそうです", moodNote: "体調も落ち着いた様子でした", summary: "涼しくなってきたので散歩に出かけたと話していました。食欲も戻り、いつも通りの様子でした。" },
+    24: { status: "normal", statusLabel: "普段通りです", statusMessage: "会話から、いつも通りの様子が見られました。", time: "09:02・5分02秒の通話", meal: "朝ごはんに果物を添えて食べたそうです", activity: "庭の草取りをしたと話していました", moodNote: "いつも通り落ち着いた様子でした", summary: "庭の草取りをしたことを話していました。体調に変わりはありませんでした。" },
+    26: { status: "normal", statusLabel: "普段通りです", statusMessage: "会話から、いつも通りの様子が見られました。", time: "09:01・4分45秒の通話", meal: "朝ごはんをしっかり食べたそうです", activity: "来週の買い物リストを考えていたと話していました", moodNote: "落ち着いた声でした", summary: "買い物の予定を考えていると話していました。体調に変わりはありませんでした。" },
+    28: { status: "normal", statusLabel: "普段通りです", statusMessage: "会話から、いつも通りの様子が見られました。", time: "09:03・5分00秒の通話", meal: "朝ごはんはいつも通りだったそうです", activity: "夕方に近所を散歩したと話していました", moodNote: "声も明るく、いつも通りの様子でした", summary: "散歩に出かけたことを話していました。体調に変わりはありませんでした。" },
+    31: { status: "normal", statusLabel: "普段通りです", statusMessage: "会話から、いつも通りの様子が見られました。", time: "09:00・4分50秒の通話", meal: "朝ごはんをしっかり食べたそうです", activity: "来月の庭の計画を楽しそうに話していました", moodNote: "落ち着いた、いつも通りの様子でした", summary: "庭の今後の計画を楽しそうに話していました。体調に変わりはありませんでした。" },
+  },
+  yuko: {
+    3: { status: "attention", statusLabel: "少し気になる変化", statusMessage: "睡眠と食欲について、普段と少し違う話がありました。", time: "09:05・4分30秒の通話", meal: "朝は少し食欲がなかったそうです", activity: "今日は外出せず家で過ごしたと話していました", moodNote: "受け答えは落ち着いていましたが、声に張りが少なめでした", summary: "朝の食欲が少なめで、家で静かに過ごしたと話していました。受け答えは落ち着いていました。" },
+    5: { status: "normal", statusLabel: "普段通りです", statusMessage: "会話から、いつも通りの様子が見られました。", time: "09:00・5分08秒の通話", meal: "朝ごはんはしっかり食べたそうです", activity: "テレビの朝の情報番組を見たと話していました", moodNote: "声も明るく、いつも通りの様子でした", summary: "朝食をしっかり摂り、テレビの話を楽しそうにしていました。体調も落ち着いていました。" },
+    7: { status: "attention", statusLabel: "少し気になる変化", statusMessage: "睡眠と食欲について、普段と少し違う話がありました。", time: "09:04・4分42秒の通話", meal: "昨夜は寝つきにくかったと話していました", activity: "日中は横になって過ごすことが多かったそうです", moodNote: "受け答えはいつも通りでしたが、少し疲れた様子でした", summary: "寝つきにくい夜が続いていると話していました。日中は横になって過ごすことが多いとのことでした。" },
+    10: { status: "attention", statusLabel: "少し気になる変化", statusMessage: "睡眠と食欲について、普段と少し違う話がありました。", time: "09:02・5分00秒の通話", meal: "朝は少し食が進まなかったそうです", activity: "買い物には行かず、家で過ごしたと話していました", moodNote: "声のトーンはいつも通り落ち着いていました", summary: "食欲が少し戻らない様子ですが、受け答えは落ち着いていました。" },
+    12: { status: "normal", statusLabel: "普段通りです", statusMessage: "会話から、いつも通りの様子が見られました。", time: "09:00・4分55秒の通話", meal: "朝ごはんをしっかり食べたそうです", activity: "久しぶりに近所を散歩したと話していました", moodNote: "声も明るく、笑い声も聞かれました", summary: "散歩に出かけたことを楽しそうに話していました。食欲も戻ってきたようです。" },
+    14: { status: "attention", statusLabel: "少し気になる変化", statusMessage: "睡眠と食欲について、普段と少し違う話がありました。", time: "09:03・4分38秒の通話", meal: "朝は食欲が控えめだったそうです", activity: "テレビを見て静かに過ごしたと話していました", moodNote: "受け答えは落ち着いていましたが、声に少し元気がありませんでした", summary: "食欲がまた少し控えめで、静かに過ごしたと話していました。" },
+    17: { status: "attention", statusLabel: "少し気になる変化", statusMessage: "睡眠と食欲について、普段と少し違う話がありました。", time: "09:05・5分12秒の通話", meal: "昨夜も寝つきにくかったそうです", activity: "日中は外出せず休んでいたと話していました", moodNote: "声はいつも通り落ち着いていました", summary: "睡眠が浅い日が続いているようです。日中は無理をせず休んでいるとのことでした。" },
+    19: { status: "attention", statusLabel: "少し気になる変化", statusMessage: "睡眠と食欲について、普段と少し違う話がありました。", time: "09:01・4分50秒の通話", meal: "朝は少し食欲がなかったそうです", activity: "今日も家で静かに過ごしたと話していました", moodNote: "受け答えは落ち着いていました", summary: "食欲の低下がしばらく続いているようです。体調について引き続き注意して見ていきます。" },
+    21: { status: "attention", statusLabel: "少し気になる変化", statusMessage: "睡眠と食欲について、普段と少し違う話がありました。", time: "09:02・4分46秒の通話", meal: "朝ごはんは少しだけ食べたそうです", activity: "テレビの再放送を見て過ごしたと話していました", moodNote: "声のトーンは落ち着いていました", summary: "食欲は少しずつ戻ってきているようですが、まだ本調子ではない様子です。" },
+    24: { status: "attention", statusLabel: "少し気になる変化", statusMessage: "少しずつ普段の様子に近づいてきています。", time: "09:00・5分05秒の通話", meal: "朝ごはんはしっかり食べられたそうです", activity: "近所を少し散歩したと話していました", moodNote: "声も少し明るくなってきました", summary: "食欲が戻ってきており、少し散歩もできたと話していました。回復傾向が見られます。" },
+    26: { status: "normal", statusLabel: "普段通りです", statusMessage: "会話から、いつも通りの様子が見られました。", time: "09:01・4分59秒の通話", meal: "朝ごはんをしっかり食べたそうです", activity: "友人と電話で話したと嬉しそうにしていました", moodNote: "声も明るく、いつも通りの様子でした", summary: "友人との電話を楽しそうに話していました。体調もすっかり落ち着いた様子です。" },
+    28: { status: "attention", statusLabel: "少し気になる変化", statusMessage: "睡眠と食欲について、普段と少し違う話がありました。", time: "09:03・4分40秒の通話", meal: "朝は少し食欲が控えめだったそうです", activity: "日中は家でゆっくり過ごしたと話していました", moodNote: "受け答えは落ち着いていました", summary: "食欲に多少の波がありますが、受け答えは落ち着いています。" },
+    31: { status: "attention", statusLabel: "少し気になる変化", statusMessage: "睡眠と食欲について、普段と少し違う話がありました。", time: "09:04・4分48秒の通話", meal: "朝は少し食が進まなかったそうです", activity: "今日は外出せず家で過ごしたと話していました", moodNote: "声のトーンはいつも通りでした", summary: "睡眠と食欲について、普段と少し違う様子がまだ見られます。引き続き注意して見ていきます。" },
+  },
+  toshio: {
+    3: { status: "normal", statusLabel: "普段通りです", statusMessage: "会話から、いつも通りの様子が見られました。", time: "09:06・4分20秒の通話", meal: "昼食はうどんを食べたそうです", activity: "午前中に軽い体操をしたと話していました", moodNote: "声も張りがあり、いつも通りの様子でした", summary: "軽い体操をしたことを話していました。体調について気になる様子はありませんでした。" },
+    5: { status: "normal", statusLabel: "普段通りです", statusMessage: "会話から、いつも通りの様子が見られました。", time: "09:02・4分35秒の通話", meal: "昼食はしっかり食べたそうです", activity: "縁側で日向ぼっこをしたと話していました", moodNote: "落ち着いた声でした", summary: "縁側でゆっくり過ごしたと話していました。体調に変わりはありませんでした。" },
+    7: { status: "attention", statusLabel: "少し気になる変化", statusMessage: "立ち上がる際に軽いふらつきがあったと話していました。", time: "09:05・4分50秒の通話", meal: "昼食を少し残したそうです", activity: "立ち上がるときに軽くふらつくことがあったと話していました", moodNote: "受け答えは落ち着いていました", summary: "立ち上がる際に軽いふらつきがあったと話していました。念のため様子を見ています。" },
+    10: { status: "normal", statusLabel: "普段通りです", statusMessage: "会話から、いつも通りの様子が見られました。", time: "09:01・4分15秒の通話", meal: "昼食はいつも通り食べたそうです", activity: "特にふらつきの話はありませんでした", moodNote: "声も落ち着いていました", summary: "体調は落ち着いており、ふらつきの話も出ませんでした。" },
+    12: { status: "attention", statusLabel: "少し気になる変化", statusMessage: "昼食をあまり食べていないと話していました。", time: "09:03・4分40秒の通話", meal: "昼食を少し残したと話していました", activity: "午後は横になって休んだそうです", moodNote: "声はいつも通りでした", summary: "昼食の量が少し減り、午後は休んで過ごしたと話していました。" },
+    14: { status: "attention", statusLabel: "少し気になる変化", statusMessage: "昼食をまだ食べていないと話していました。", time: "09:04・4分58秒の通話", meal: "昼食をまだ食べていないと話していました", activity: "立ち上がると少しふらつくそうです", moodNote: "いつもより口数が少ない様子でした", summary: "昼食が遅れがちで、立ち上がる際のふらつきも続いています。" },
+    17: { status: "attention", statusLabel: "少し気になる変化", statusMessage: "立ち上がる際のふらつきが続いています。", time: "09:02・4分44秒の通話", meal: "昼食は軽めに済ませたそうです", activity: "今日も立ち上がる時に少しふらついたと話していました", moodNote: "声のトーンはいつも通りでした", summary: "ふらつきが数日続いています。引き続き注意して見ていきます。" },
+    19: { status: "attention", statusLabel: "少し気になる変化", statusMessage: "体が重く感じると話していました。", time: "09:05・4分36秒の通話", meal: "昼食はあまり食が進まなかったそうです", activity: "日中はほとんど椅子に座って過ごしたと話していました", moodNote: "いつもより口数が少なめでした", summary: "食欲の低下とふらつきが続いており、少し心配な様子です。" },
+    21: { status: "attention", statusLabel: "少し気になる変化", statusMessage: "立ち上がると強めのふらつきを感じると話していました。", time: "09:03・4分52秒の通話", meal: "昼食はほとんど食べていないそうです", activity: "立ち上がると強めのふらつきを感じると話していました", moodNote: "声にも疲れが感じられました", summary: "ふらつきが強くなってきているようです。体調について引き続き注意が必要です。" },
+    24: { status: "urgent_review", statusLabel: "確認推奨", statusMessage: "体が重く感じることと、立ち上がり時の強いふらつきについて話していました。", time: "09:06・5分20秒の通話", meal: "昼食をほとんど食べられなかったそうです", activity: "立ち上がる際に大きくふらついたと話していました", moodNote: "いつもより口数が少なく、声にも元気がありませんでした", summary: "ふらつきが強く、食欲もかなり落ちています。確認をおすすめします。" },
+    26: { status: "attention", statusLabel: "少し気になる変化", statusMessage: "立ち上がる際のふらつきは、少し落ち着いてきたようです。", time: "09:02・4分48秒の通話", meal: "昼食は少しずつ食べられるようになってきたそうです", activity: "短い時間ですが椅子から立ち上がる練習をしたと話していました", moodNote: "声には少し元気が戻ってきました", summary: "食欲、ふらつきともに少し落ち着いてきた様子です。引き続き注意して見ていきます。" },
+    28: { status: "urgent_review", statusLabel: "確認推奨", statusMessage: "体が重く感じることと、立ち上がり時のふらつきについて話していました。", time: "09:05・5分08秒の通話", meal: "昼食をほとんど食べられなかったそうです", activity: "立ち上がる際に大きくふらついたと話していました", moodNote: "いつもより口数が少なく、声も沈みがちでした", summary: "昼食を食べられず、立ち上がる際のふらつきも強い状態が続いています。確認をおすすめします。" },
+    31: { status: "urgent_review", statusLabel: "確認推奨", statusMessage: "体が重く感じることと、立ち上がり時のふらつきについて話していました。", time: "09:00・5分12秒の通話", meal: "昼食をまだ食べていないと話していました", activity: "立ち上がると少しふらつくそうです", moodNote: "いつもより口数が少ない様子でした", summary: "体が重く感じることと、立ち上がり時のふらつきについて話していました。" },
+  },
+};
+
+function augustRecordFor(person: DemoPerson, date: Date): RecordEntry | null {
+  if (date.getUTCFullYear() !== AUGUST_YEAR || date.getUTCMonth() !== AUGUST_MONTH_INDEX) return null;
+  return augustRecords[person.id]?.[date.getUTCDate()] ?? null;
+}
 
 function Records({ person }: { person: DemoPerson }) {
   const today = useMemo(() => todayInTokyo(), []);
   const [weekStart, setWeekStart] = useState(() => addDays(today, -today.getUTCDay()));
   const [selectedDate, setSelectedDate] = useState(today);
   const weekDays = useMemo(() => Array.from({ length: 7 }, (_, index) => addDays(weekStart, index)), [weekStart]);
-  const recordTimes = useMemo(() => [today.getTime(), addDays(today, -2).getTime()], [today]);
+  const augustTimes = useMemo(() => Object.keys(augustRecords[person.id] ?? {}).map((day) => Date.UTC(AUGUST_YEAR, AUGUST_MONTH_INDEX, Number(day))), [person.id]);
+  const recordTimes = useMemo(() => [today.getTime(), addDays(today, -2).getTime(), ...augustTimes], [today, augustTimes]);
 
   function shiftWeek(amount: number) {
     setWeekStart((current) => addDays(current, amount * 7));
@@ -90,6 +149,8 @@ function Records({ person }: { person: DemoPerson }) {
 
   const isToday = selectedDate.getTime() === today.getTime();
   const hasRecord = recordTimes.includes(selectedDate.getTime());
+  const entry = augustRecordFor(person, selectedDate);
+  const displayStatus = entry?.status ?? person.status;
 
   return <>
     <header className="family-page-heading"><h1>記録</h1><p>{person.name}の会話と、普段からの小さな変化を確認できます。</p></header>
@@ -110,7 +171,7 @@ function Records({ person }: { person: DemoPerson }) {
     </section>
     <section className="family-panel records-panel">
       {hasRecord ? (
-        <div className="records-list"><details className={`record-detail status-${person.status}`} open><summary><span className={`status-face status-face-sm status-${person.status}`} aria-hidden="true"><i className="status-eye status-eye-left" /><i className="status-eye status-eye-right" /><i className="status-mouth" /></span><span className="record-summary-copy"><small>{isToday ? "今日 " : ""}{formatRecordDate(selectedDate)}</small><strong>{person.statusLabel}</strong><span>09:00・5分12秒の通話</span></span><span className="record-chevron">›</span></summary><div className="record-body"><div className="record-date-heading"><strong>{formatRecordDate(selectedDate)}</strong><span>{person.statusMessage}</span></div><div className="record-observation-grid"><article><strong>食事</strong><p>朝食について話していました</p></article><article><strong>活動</strong><p>日中の過ごし方を話していました</p></article><article><strong>気分</strong><p>{person.status === "normal" ? "明るく落ち着いた様子" : "普段と少し違う様子"}</p></article></div><div className="record-summary-section"><h3>会話要約</h3><p>{person.statusMessage} 家族に共有できる内容だけを表示しています。</p><ul><li>食事</li><li>睡眠</li><li>今日の予定</li></ul></div><aside className="record-insight"><strong>AIからの気づき</strong><p>{person.statusMessage}</p><small>直近2回と普段の会話を比較</small></aside></div></details></div>
+        <div className="records-list"><details className={`record-detail status-${displayStatus}`} open><summary><span className={`status-face status-face-sm status-${displayStatus}`} aria-hidden="true"><i className="status-eye status-eye-left" /><i className="status-eye status-eye-right" /><i className="status-mouth" /></span><span className="record-summary-copy"><small>{isToday ? "今日 " : ""}{formatRecordDate(selectedDate)}</small><strong>{entry?.statusLabel ?? person.statusLabel}</strong><span>{entry?.time ?? "09:00・5分12秒の通話"}</span></span><span className="record-chevron">›</span></summary><div className="record-body"><div className="record-date-heading"><strong>{formatRecordDate(selectedDate)}</strong><span>{entry?.statusMessage ?? person.statusMessage}</span></div><div className="record-observation-grid"><article><strong>食事</strong><p>{entry?.meal ?? "朝食について話していました"}</p></article><article><strong>活動</strong><p>{entry?.activity ?? "日中の過ごし方を話していました"}</p></article><article><strong>気分</strong><p>{entry?.moodNote ?? (displayStatus === "normal" ? "明るく落ち着いた様子" : "普段と少し違う様子")}</p></article></div><div className="record-summary-section"><h3>会話要約</h3><p>{entry?.summary ?? person.statusMessage} 家族に共有できる内容だけを表示しています。</p><ul><li>食事</li><li>睡眠</li><li>今日の予定</li></ul></div><aside className="record-insight"><strong>AIからの気づき</strong><p>{entry?.statusMessage ?? person.statusMessage}</p><small>直近2回と普段の会話を比較</small></aside></div></details></div>
       ) : (
         <div className="records-empty-state" role="status"><span aria-hidden="true">○</span><h2>{formatRecordDate(selectedDate)}の記録はありません</h2><p>記録のある日はカレンダー上の印で確認できます。</p></div>
       )}

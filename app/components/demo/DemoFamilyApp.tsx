@@ -30,7 +30,7 @@ export default function DemoFamilyApp() {
       <div className="demo-family-notice"><strong>体験デモ</strong><span>3人の見守り対象を切り替えて確認できます／すべて仮データ</span><a href="/login">本番のログインへ</a></div>
       <div className="demo-person-switcher" aria-label="デモ対象者"><span>見守り対象を選択</span>{people.map((item) => <button type="button" key={item.id} className={`${item.id === person.id ? "is-selected" : ""} demo-status-${item.status}`} onClick={() => { setPersonId(item.id); setView("home"); }}><Image src={item.photo} alt="" width={34} height={34} unoptimized /><strong>{item.name}</strong><small>{item.statusLabel}</small></button>)}</div>
       <main className="family-home-main demo-family-main">
-        {view === "home" ? <Home person={person} /> : null}
+        {view === "home" ? <Home person={person} onProfile={() => setView("profile")} /> : null}
         {view === "records" ? <Records person={person} /> : null}
         {view === "profile" ? <DemoProfile person={person} /> : null}
         {view === "settings" ? <DemoSettings person={person} /> : null}
@@ -44,7 +44,7 @@ export default function DemoFamilyApp() {
   );
 }
 
-function Home({ person }: { person: DemoPerson }) { return <>
+function Home({ person, onProfile }: { person: DemoPerson; onProfile: () => void }) { return <>
   <section className="person-status-card"><div className="person-summary"><Image className="demo-profile-photo" src="/mother-profile.jpg" alt={`${person.name}のプロフィール写真`} width={76} height={76} priority unoptimized /><div><p className="relationship-label">見守り中</p><h1>{person.name}</h1><p>{person.fullName}・{person.relation}・{person.age}歳</p></div></div>
     <div className={`overall-status-panel status-${person.status}`}><span className={`status-face status-${person.status}`}><i className="status-eye status-eye-left"/><i className="status-eye status-eye-right"/><i className="status-mouth"/></span><div className="status-copy"><span>今日の様子</span><h2>{person.statusLabel}</h2><p>{person.statusMessage}</p></div></div>
   </section>

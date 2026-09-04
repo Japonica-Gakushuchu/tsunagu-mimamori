@@ -45,7 +45,7 @@ export default function DemoFamilyApp() {
 }
 
 function Home({ person, onProfile }: { person: DemoPerson; onProfile: () => void }) { return <>
-  <section className="person-status-card"><div className="person-summary"><Image className="demo-profile-photo" src="/mother-profile.jpg" alt={`${person.name}のプロフィール写真`} width={76} height={76} priority unoptimized /><div><p className="relationship-label">見守り中</p><h1>{person.name}</h1><p>{person.fullName}・{person.relation}・{person.age}歳</p></div></div>
+  <section className="person-status-card"><div className="person-summary"><Image className="demo-profile-photo" src={person.photo} alt={`${person.name}のプロフィール写真`} width={76} height={76} priority unoptimized /><div><p className="relationship-label">見守り中</p><h1>{person.name}</h1><p>{person.fullName}・{person.relation}・{person.age}歳</p></div></div>
     <div className={`overall-status-panel status-${person.status}`}><span className={`status-face status-${person.status}`}><i className="status-eye status-eye-left"/><i className="status-eye status-eye-right"/><i className="status-mouth"/></span><div className="status-copy"><span>今日の様子</span><h2>{person.statusLabel}</h2><p>{person.statusMessage}</p></div></div>
   </section>
   <section className="home-section"><div className="section-heading"><h2>今日のハイライト</h2><span className="call-duration">会話 5分12秒</span></div><div className="demo-highlights"><p><b>食事</b> {person.meal}</p><p><b>活動</b> {person.activity}</p><p><b>気分</b> {person.mood}</p></div></section>

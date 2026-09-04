@@ -333,7 +333,11 @@ export function RecordsScreen() {
                     open={index === 0 ? true : undefined}
                   >
                     <summary>
-                      <span className="record-status-mark" aria-hidden="true"><i /><i /><b /></span>
+                      <span className={`status-face status-face-sm status-${record.status}`} aria-hidden="true">
+                        <i className="status-eye status-eye-left" />
+                        <i className="status-eye status-eye-right" />
+                        <i className="status-mouth" />
+                      </span>
                       <span className="record-summary-copy">
                         <small>{record.date === today ? "今日 " : ""}{formatRecordDate(record.date)}</small>
                         <strong>{statusLabels[record.status]}</strong>

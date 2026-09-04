@@ -84,9 +84,10 @@ function SettingsDataState({ state, retry }: { state: Exclude<LoadState, "ready"
       ) : null}
       {state === "unassigned" ? (
         <>
-          <span className="home-data-state-mark" aria-hidden="true">＋</span>
+          <a className="home-data-state-mark home-data-state-mark-link" href="/family/setup" aria-label="家族情報を追加する">＋</a>
           <h2>見守り対象がまだ登録されていません</h2>
-          <p>別のご家族の設定は表示していません。MIMORIAの管理者へ登録をご依頼ください。</p>
+          <p>共有ファミリーIDを使って、このGoogleアカウントに家族情報を追加できます。</p>
+          <a className="home-data-state-action" href="/family/setup">家族情報を追加する</a>
         </>
       ) : null}
       {state === "authentication_required" ? (

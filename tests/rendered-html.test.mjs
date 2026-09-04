@@ -61,6 +61,19 @@ test("renders a dedicated Google registration and login screen", async () => {
   assert.match(html, /Googleのパスワードは保存しません/);
 });
 
+test("provides a dedicated shared family id setup screen", async () => {
+  const [screen, settings] = await Promise.all([
+    readFile(new URL("../app/components/family/FamilySetupScreen.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/components/family/SettingsScreen.tsx", import.meta.url), "utf8"),
+  ]);
+
+  assert.match(screen, /家族情報を追加/);
+  assert.match(screen, /fetch\("\/api\/family\/link"/);
+  assert.match(screen, /family_id: familyId\.trim\(\)/);
+  assert.match(screen, /Authorization: `Bearer \$\{session\.access_token\}`/);
+  assert.match(settings, /href="\/family\/setup"/);
+});
+
 test("renders an isolated grandmother demo without Google login", async () => {
   const demoSourceUrls = [
     "../app/components/demo/DemoFamilyApp.tsx",

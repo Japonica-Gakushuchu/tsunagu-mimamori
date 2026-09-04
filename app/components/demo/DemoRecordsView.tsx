@@ -150,7 +150,7 @@ export default function DemoRecordsView({
   hasFreshReport: boolean;
 }) {
   const records = useMemo<DemoRecordEntry[]>(() => hasFreshReport ? [
-    { report, date: demoDate(0), title: "コールデモで更新" },
+    { report, date: demoDate(0), title: "MIMORIAとの会話で更新" },
     { report: person.report, date: demoDate(2), title: "前回の記録" },
     ...historicalRecords(person),
   ] : [

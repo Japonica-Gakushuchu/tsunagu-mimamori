@@ -121,7 +121,7 @@ export const demoPeople: readonly DemoPerson[] = [
       statusLabel: "確認推奨",
       statusMessage: "体調について気になる訴えがあり、家族による確認をおすすめします。",
       summary: "体が重く感じることと、立ち上がり時のふらつきについて話していました。",
-      insight: "AIによる診断は行いません。安全のため、ご家族から直接様子を確認してください。",
+      insight: "MIMORIAは医療診断を行いません。安全のため、ご家族から直接様子を確認してください。",
       topics: ["体調", "昼食", "ふらつき"],
       dailyState: {
         meal: { label: "食事", summary: "昼食をまだ食べていないと話していました", source: "self_reported" },

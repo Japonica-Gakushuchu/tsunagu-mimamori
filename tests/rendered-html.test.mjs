@@ -92,7 +92,7 @@ test("renders the judge call demo without database persistence", async () => {
   assert.match(html, /祖母.*78.*歳/s);
   assert.match(html, /裕子さん/);
   assert.match(html, /敏夫さん/);
-  assert.match(html, /AIとのコールデモを体験できます/);
+  assert.match(html, /MIMORIAとの会話を体験できます/);
 
   const source = demoSources.join("\n");
   assert.match(source, /RTCPeerConnection/);

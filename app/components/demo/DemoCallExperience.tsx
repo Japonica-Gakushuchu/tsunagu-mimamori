@@ -611,7 +611,7 @@ export default function DemoCallExperience<TResult = unknown>({
     phase === "requesting_microphone"
       ? "マイクを確認しています"
       : phase === "connecting"
-        ? "AIにつないでいます"
+        ? "MIMORIAにつないでいます"
         : phase === "active"
           ? "会話中"
           : phase === "analyzing"
@@ -628,13 +628,13 @@ export default function DemoCallExperience<TResult = unknown>({
 
       <header className={styles.header}>
         <div>
-          <p className={styles.eyebrow}>コールデモ</p>
-          <h2 id="demo-call-title">{person.name}とAIの会話を体験</h2>
+          <p className={styles.eyebrow}>MIMORIA 会話デモ</p>
+          <h2 id="demo-call-title">MIMORIAとの会話を体験</h2>
           <p>会話が終わると、この画面の「今日の様子」が新しい内容に更新されます。</p>
         </div>
         <button type="button" className={styles.closeButton} onClick={cancel}>
           <span aria-hidden="true">×</span>
-          <span className={styles.visuallyHidden}>コールデモを閉じる</span>
+          <span className={styles.visuallyHidden}>MIMORIA会話デモを閉じる</span>
         </button>
       </header>
 
@@ -666,14 +666,14 @@ export default function DemoCallExperience<TResult = unknown>({
 
         {phase === "active" ? (
           <div className={styles.livePanel}>
-            <p className={styles.liveHint}><span aria-hidden="true" /> AIが話している途中でも、自然に話しかけられます。</p>
+            <p className={styles.liveHint}><span aria-hidden="true" /> MIMORIAが話している途中でも、自然に話しかけられます。</p>
             <div ref={transcriptLogRef} className={styles.transcript} aria-live="polite" aria-label="会話の文字起こし">
               {transcript.length ? transcript.map((entry) => (
                 <div key={entry.id} className={entry.speaker === "user" ? styles.userTurn : styles.assistantTurn}>
-                  <small>{entry.speaker === "user" ? person.name : "AI"}</small>
+                  <small>{entry.speaker === "user" ? person.name : "MIMORIA"}</small>
                   <p>{entry.text}</p>
                 </div>
-              )) : <p className={styles.emptyTranscript}>AIからの最初の挨拶を待っています…</p>}
+              )) : <p className={styles.emptyTranscript}>MIMORIAからの最初の挨拶を待っています…</p>}
             </div>
           </div>
         ) : null}
@@ -690,7 +690,7 @@ export default function DemoCallExperience<TResult = unknown>({
         {phase === "ready" || phase === "error" ? (
           <button type="button" className={styles.primaryButton} onClick={() => void startCall()}>
             <span className={styles.phoneIcon} aria-hidden="true">☎</span>
-            {phase === "error" ? "もう一度つなぐ" : "コールデモを始める"}
+            {phase === "error" ? "もう一度つなぐ" : "MIMORIAとの会話を始める"}
           </button>
         ) : null}
         {phase === "active" ? (

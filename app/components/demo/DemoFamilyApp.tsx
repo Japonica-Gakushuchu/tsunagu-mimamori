@@ -63,7 +63,7 @@ function DemoLanding({ onSelect }: { onSelect: (person: DemoPerson) => void }) {
         <section className="demo-intro">
           <span className="demo-eyebrow">MIMORIA EXPERIENCE</span>
           <h1>家族を、そっと近くに感じる見守り</h1>
-          <p>AIとの自然な会話から届く、ご家族のいつもの様子と小さな変化をご覧ください。</p>
+          <p>MIMORIAとの自然な会話から届く、ご家族のいつもの様子と小さな変化をご覧ください。</p>
         </section>
 
         <section aria-labelledby="demo-person-heading">
@@ -87,7 +87,7 @@ function DemoLanding({ onSelect }: { onSelect: (person: DemoPerson) => void }) {
                   <span>{person.fullName}・{person.location}</span>
                   <p className="demo-person-summary">{person.report.statusMessage}</p>
                   {person.canCall ? (
-                    <div className="demo-call-available"><span aria-hidden="true">●</span> AIとのコールデモを体験できます</div>
+                    <div className="demo-call-available"><span aria-hidden="true">●</span> MIMORIAとの会話を体験できます</div>
                   ) : null}
                   <button type="button" onClick={() => onSelect(person)}>
                     この人の情報を見る <span aria-hidden="true">→</span>
@@ -117,9 +117,9 @@ function DemoHome({ person, report, hasFreshReport, onCall }: { person: DemoPers
         <section className="demo-call-entry">
           <div>
             <span className="demo-live-dot" aria-hidden="true" />
-            <div><strong>AIコールを体験</strong><p>和子さんになって、AIとの会話をお試しください</p></div>
+            <div><strong>MIMORIAとの会話を体験</strong><p>和子さんになって、MIMORIAとお話しください</p></div>
           </div>
-          <button type="button" onClick={onCall}>コールデモを試す <span aria-hidden="true">→</span></button>
+          <button type="button" onClick={onCall}>MIMORIAとの会話を試す <span aria-hidden="true">→</span></button>
         </section>
       ) : null}
 
@@ -146,12 +146,12 @@ function DemoHome({ person, report, hasFreshReport, onCall }: { person: DemoPers
           {observations.map(([key, item]) => (
             <article className="highlight-row" key={key}>
               <DemoObservationIcon itemKey={key} />
-              <div className="highlight-copy"><div className="highlight-heading"><h3>{item.label}</h3><span className="source-tag">{item.source === "self_reported" ? "本人の発言" : "AIの観察"}</span></div><p>{item.summary}</p></div>
+              <div className="highlight-copy"><div className="highlight-heading"><h3>{item.label}</h3><span className="source-tag">{item.source === "self_reported" ? "本人の発言" : "MIMORIAが感じた様子"}</span></div><p>{item.summary}</p></div>
               <span className="row-arrow" aria-hidden="true">›</span>
             </article>
           ))}
         </div>
-        <section className="ai-insight-card"><div className="ai-insight-heading"><span className="sparkle-icon" aria-hidden="true"><i>✦</i></span><h2>AIからの気づき</h2></div><p>{report.insight}</p><small>会話内容と、普段の様子をもとにしています</small></section>
+        <section className="ai-insight-card"><div className="ai-insight-heading"><span className="sparkle-icon" aria-hidden="true"><i>✦</i></span><h2>MIMORIAからの気づき</h2></div><p>{report.insight}</p><small>会話内容と、普段の様子をもとにしています</small></section>
         <details className="conversation-summary-card">
           <summary><span className="document-icon" aria-hidden="true"><i /><b /><b /></span><span><strong>会話のまとめ</strong><small>{formatDemoDateTime(reportDate)}・{formatDuration(report.durationSeconds)}</small></span><span className="summary-arrow">›</span></summary>
           <div className="conversation-summary-body"><h3>ご家族に共有する内容</h3><p>{report.summary}</p><h3>話したこと</h3><ul className="topic-list">{report.topics.map((topic) => <li key={topic}>{topic}</li>)}</ul><p className="privacy-note">会話の全文ではなく、ご家族に共有できる要点だけを表示しています。</p></div>
@@ -164,7 +164,7 @@ function DemoHome({ person, report, hasFreshReport, onCall }: { person: DemoPers
 function DemoProfile({ person }: { person: DemoPerson }) {
   return (
     <>
-      <header className="family-page-heading"><span className="demo-page-kicker">PROFILE</span><h1>{person.name}について</h1><p>AIが自然な会話をするために、ご家族から教えていただく情報です。</p></header>
+      <header className="family-page-heading"><span className="demo-page-kicker">PROFILE</span><h1>{person.name}について</h1><p>MIMORIAが自然にお話しするために、ご家族から教えていただく情報です。</p></header>
       <section className="family-panel profile-hero"><Image className="demo-profile-photo demo-profile-photo-large" src={person.photo} alt={`${person.name}のプロフィール写真`} width={120} height={120} unoptimized /><h2>{person.fullName}さん</h2><p>{person.relation}・{person.age}歳・{person.location}</p></section>
       <section className="family-panel profile-info-panel"><div className="panel-heading-row"><h2>基本情報</h2><span className="demo-view-only">閲覧のみ</span></div><dl className="profile-info-list"><div><dt>氏名</dt><dd>{person.fullName}</dd></div><div><dt>生年月日</dt><dd>{person.birthday}</dd></div><div><dt>居住地</dt><dd>{person.location}</dd></div></dl></section>
       <ProfileList title="好きなこと" items={person.profile.interests} />
@@ -185,7 +185,7 @@ function DemoSettings({ person }: { person: DemoPerson }) {
     <>
       <header className="family-page-heading"><span className="demo-page-kicker">SETTINGS</span><h1>見守りの設定</h1><p>{person.name}に合わせた電話と共有の設定例です。</p></header>
       <section className="family-panel settings-panel"><details open><summary><span className="settings-title-line"><h2>電話の設定</h2><b>⌃</b></span><span className="settings-preview">週3回・午前9:00〜11:00・1回5分</span></summary><div className="settings-expanded"><div className="settings-row"><span>電話の頻度</span><p>週3回</p></div><div className="settings-row"><span>電話の時間帯</span><p>午前9:00〜11:00</p></div><div className="settings-row"><span>1回の会話目安</span><p>5分</p></div></div></details></section>
-      <section className="family-panel settings-panel"><details open><summary><span className="settings-title-line"><h2>AIの話し方</h2><b>⌃</b></span><span className="settings-preview">家族公認サポーター・ゆっくり</span></summary><div className="settings-expanded"><div className="settings-row"><span>会話スタイル</span><p>親しみやすく、話をよく聞く</p></div><div className="settings-row"><span>声の速さ</span><p>ゆっくり</p></div></div></details></section>
+      <section className="family-panel settings-panel"><details open><summary><span className="settings-title-line"><h2>MIMORIAの話し方</h2><b>⌃</b></span><span className="settings-preview">家族公認サポーター・ゆっくり</span></summary><div className="settings-expanded"><div className="settings-row"><span>会話スタイル</span><p>親しみやすく、話をよく聞く</p></div><div className="settings-row"><span>声の速さ</span><p>ゆっくり</p></div></div></details></section>
       <section className="family-panel settings-panel"><details open><summary><span className="settings-title-line"><h2>家族への共有</h2><b>⌃</b></span><span className="settings-preview">日々の様子のみ</span></summary><div className="settings-expanded"><p>食事・睡眠・外出など、ご本人が家族へ伝えてよい日常の話題だけを共有します。</p></div></details></section>
       <p className="demo-settings-note">展示デモのため、この画面では設定を変更できません。</p>
     </>

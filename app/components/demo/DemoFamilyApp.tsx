@@ -137,7 +137,6 @@ function DemoHome({ person, report, hasFreshReport, onCall }: { person: DemoPers
           </div>
         </div>
       </section>
-
       {!hasFreshReport ? <div className="demo-data-boundary"><span>{formatDemoDate(reportDate)}までのデモデータ</span></div> : null}
 
       <section className="home-section highlight-card">
@@ -181,15 +180,15 @@ function ProfileList({ title, items, ordered = false }: { title: string; items: 
 }
 
 function DemoSettings({ person }: { person: DemoPerson }) {
-  return (
-    <>
-      <header className="family-page-heading"><span className="demo-page-kicker">SETTINGS</span><h1>見守りの設定</h1><p>{person.name}に合わせた電話と共有の設定例です。</p></header>
-      <section className="family-panel settings-panel"><details open><summary><span className="settings-title-line"><h2>電話の設定</h2><b>⌃</b></span><span className="settings-preview">週3回・午前9:00〜11:00・1回5分</span></summary><div className="settings-expanded"><div className="settings-row"><span>電話の頻度</span><p>週3回</p></div><div className="settings-row"><span>電話の時間帯</span><p>午前9:00〜11:00</p></div><div className="settings-row"><span>1回の会話目安</span><p>5分</p></div></div></details></section>
-      <section className="family-panel settings-panel"><details open><summary><span className="settings-title-line"><h2>MIMORIAの話し方</h2><b>⌃</b></span><span className="settings-preview">家族公認サポーター・ゆっくり</span></summary><div className="settings-expanded"><div className="settings-row"><span>会話スタイル</span><p>親しみやすく、話をよく聞く</p></div><div className="settings-row"><span>声の速さ</span><p>ゆっくり</p></div></div></details></section>
-      <section className="family-panel settings-panel"><details open><summary><span className="settings-title-line"><h2>家族への共有</h2><b>⌃</b></span><span className="settings-preview">日々の様子のみ</span></summary><div className="settings-expanded"><p>食事・睡眠・外出など、ご本人が家族へ伝えてよい日常の話題だけを共有します。</p></div></details></section>
-      <p className="demo-settings-note">展示デモのため、この画面では設定を変更できません。</p>
-    </>
-  );
+  return <section className="demo-settings-stack" aria-label="設定">
+    <details className="family-panel settings-panel settings-card settings-card-phone" open>
+      <summary className="settings-card-summary"><span className="settings-section-icon settings-section-icon-phone" aria-hidden="true">☎</span><span className="settings-section-copy"><h2>電話の設定</h2><p>MIMORIAからの電話のタイミングや時間を設定できます。</p></span><b className="settings-card-chevron" aria-hidden="true">⌄</b></summary>
+      <div className="settings-expanded"><div className="current-call-setting"><span className="current-setting-icon" aria-hidden="true">▣</span><span><strong>現在の設定</strong><small>週3回・午前9:00〜11:00・1回5分</small></span><span className="settings-edit-hint" aria-hidden="true">✎ 編集する</span></div><div className="settings-row settings-readonly-row"><span>▥ 電話の頻度</span><strong>週3回</strong><b>›</b></div><div className="settings-row settings-readonly-row"><span>◷ 電話の時間帯</span><strong>午前9:00〜11:00</strong><b>›</b></div><div className="settings-row settings-readonly-row"><span>◯ 1回の会話目安</span><strong>5分</strong><b>›</b></div></div>
+    </details>
+    <details className="family-panel settings-panel settings-card settings-card-talk"><summary className="settings-card-summary"><span className="settings-section-icon settings-section-icon-talk" aria-hidden="true">•••</span><span className="settings-section-copy"><h2>MIMORIAの話し方</h2><p>{person.name}に合わせた話し方や話題の設定です。</p></span><b className="settings-card-chevron" aria-hidden="true">⌄</b></summary><div className="settings-expanded"><p>家族公認サポーター・親しみやすい女性・ゆっくり</p></div></details>
+    <details className="family-panel settings-panel settings-card settings-card-sharing"><summary className="settings-card-summary"><span className="settings-section-icon settings-section-icon-sharing" aria-hidden="true">♟</span><span className="settings-section-copy"><h2>共有の設定</h2><p>家族や関係者との共有範囲を設定できます。</p></span><b className="settings-card-chevron" aria-hidden="true">⌄</b></summary><div className="settings-expanded"><p>食事・睡眠・外出などの話題を、ご本人の希望に沿って家族へ共有します。</p></div></details>
+    <details className="family-panel settings-panel settings-card settings-card-history"><summary className="settings-card-summary"><span className="settings-section-icon settings-section-icon-history" aria-hidden="true">▤</span><span className="settings-section-copy"><h2>データ・履歴の管理</h2><p>これまでの会話データの確認や管理ができます。</p></span><b className="settings-card-chevron" aria-hidden="true">⌄</b></summary><div className="settings-expanded"><p>体験デモでは会話データの変更・削除はできません。</p></div></details>
+  </section>;
 }
 
 function DemoNavigation({ view, onChange }: { view: DemoView; onChange: (view: DemoView) => void }) {

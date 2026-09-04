@@ -22,21 +22,12 @@ const speedLabels: Record<FamilySettingsPayload["ai"]["speaking_speed"], string>
   fast: "はやめ",
 };
 
-const voiceLabels: Record<FamilySettingsPayload["ai"]["voice_gender"], string> = {
-  female: "親しみやすい女性",
-  male: "落ち着いた男性",
-};
-
 const personalities = [
   { value: "family_supporter", label: "家族公認サポーター", icon: "家" },
   { value: "good_listener", label: "聞き上手", icon: "聴" },
   { value: "calm_male", label: "落ち着いた男性", icon: "穏" },
   { value: "friendly_female", label: "親しみやすい女性", icon: "親" },
 ] as const;
-
-const personalityLabels = Object.fromEntries(
-  personalities.map((item) => [item.value, item.label]),
-) as Record<FamilySettingsPayload["ai"]["personality"], string>;
 
 type LoadState = "loading" | "ready" | "unassigned" | "authentication_required" | "unavailable";
 type SaveState = "idle" | "saving" | "saved" | "failed";
@@ -307,32 +298,29 @@ export function SettingsScreen() {
         <SettingsDataState state={loadState === "ready" ? "unavailable" : loadState} retry={retry} />
       ) : (
         <form className="settings-form" onSubmit={saveSettings} aria-busy={busy}>
-          <details className="family-panel settings-panel">
-            <summary>
-              <span className="settings-title-line"><h2 id="call-settings-title">電話の設定</h2><b aria-hidden="true">⌃</b></span>
-              <span className="settings-preview">
-                <span className="preview-row"><i aria-hidden="true">☎</i><strong>電話の頻度</strong><em>{settings.call.frequency}</em><b>›</b></span>
-                <span className="preview-row"><i aria-hidden="true">◷</i><strong>電話の時間帯</strong><em>{settings.call.time_window}</em><b>›</b></span>
-                <span className="preview-row"><i aria-hidden="true">◴</i><strong>1回の会話時間の目安</strong><em>{settings.call.duration_minutes}分</em><b>›</b></span>
-                <span className="preview-row"><i aria-hidden="true">↻</i><strong>出なかったときの動作</strong><em>{settings.call.no_answer_action}</em><b>›</b></span>
-              </span>
+          <details className="family-panel settings-panel settings-card settings-card-phone" open>
+            <summary className="settings-card-summary">
+              <span className="settings-section-icon settings-section-icon-phone" aria-hidden="true">☎</span>
+              <span className="settings-section-copy"><h2 id="call-settings-title">電話の設定</h2><p>MIMORIAからの電話のタイミングや時間を設定できます。</p></span>
+              <b className="settings-card-chevron" aria-hidden="true">⌄</b>
             </summary>
             <div className="settings-expanded">
+              <div className="current-call-setting">
+                <span className="current-setting-icon" aria-hidden="true">▣</span>
+                <span><strong>現在の設定</strong><small>{settings.call.frequency}・午前{settings.call.time_window}・1回{settings.call.duration_minutes}分</small></span>
+                <span className="settings-edit-hint" aria-hidden="true">✎ 編集する</span>
+              </div>
               <div className="settings-row"><label htmlFor="frequency">電話の頻度</label><select disabled={busy} id="frequency" name="frequency" value={settings.call.frequency} onChange={(event) => updateCall("frequency", event.target.value)}><option>毎日</option><option>週5回</option><option>週3回</option><option>週1回</option></select></div>
               <div className="settings-row"><label htmlFor="time-window">電話の時間帯</label><select disabled={busy} id="time-window" name="time-window" value={settings.call.time_window} onChange={(event) => updateCall("time_window", event.target.value)}><option>9:00〜11:00</option><option>13:00〜15:00</option><option>17:00〜19:00</option></select></div>
               <div className="settings-row"><label htmlFor="duration">1回の会話目安</label><select disabled={busy} id="duration" name="duration" value={String(settings.call.duration_minutes)} onChange={(event) => updateCall("duration_minutes", Number(event.target.value))}><option value="3">3分</option><option value="5">5分</option><option value="10">10分</option></select></div>
-              <div className="settings-row"><label htmlFor="no-answer">出なかったとき</label><select disabled={busy} id="no-answer" name="no-answer" value={settings.call.no_answer_action} onChange={(event) => updateCall("no_answer_action", event.target.value)}><option>10分後に再発信</option><option>その日は再発信しない</option><option>家族へ近況として通知</option></select></div>
             </div>
           </details>
 
-          <details className="family-panel settings-panel">
-            <summary>
-              <span className="settings-title-line"><h2 id="ai-settings-title">AIの設定</h2><b aria-hidden="true">⌃</b></span>
-              <span className="settings-preview">
-                <span className="preview-row"><i aria-hidden="true">♬</i><strong>話す速度</strong><em>{speedLabels[settings.ai.speaking_speed]}</em><b>›</b></span>
-                <span className="preview-row"><i aria-hidden="true">◉</i><strong>会話スタイル / 人格</strong><em>{personalityLabels[settings.ai.personality]}</em><b>›</b></span>
-                <span className="preview-row"><i aria-hidden="true">◖</i><strong>AIの声</strong><em>{voiceLabels[settings.ai.voice_gender]}</em><b>›</b></span>
-              </span>
+          <details className="family-panel settings-panel settings-card settings-card-talk">
+            <summary className="settings-card-summary">
+              <span className="settings-section-icon settings-section-icon-talk" aria-hidden="true">•••</span>
+              <span className="settings-section-copy"><h2 id="ai-settings-title">MIMORIAの話し方</h2><p>ご本人に合わせた話し方や話題の設定です。</p></span>
+              <b className="settings-card-chevron" aria-hidden="true">⌄</b>
             </summary>
             <div className="settings-expanded ai-settings-expanded">
               <fieldset className="segmented-fieldset" disabled={busy}><legend>話す速度</legend><div>{(["slow", "normal", "fast"] as const).map((value) => <label key={value}><input type="radio" name="speed" value={value} checked={settings.ai.speaking_speed === value} onChange={() => updateAi("speaking_speed", value)} /><span>{speedLabels[value]}</span></label>)}</div></fieldset>
@@ -341,12 +329,11 @@ export function SettingsScreen() {
             </div>
           </details>
 
-          <details className="family-panel settings-panel privacy-settings-panel">
-            <summary>
-              <span className="settings-title-line"><h2 id="privacy-settings-title">プライバシー設定</h2><b aria-hidden="true">⌃</b></span>
-              <span className="settings-preview">
-                {settings.privacy.map((category) => <span className="preview-row" key={category.id}><i className="privacy-topic-icon" aria-hidden="true" /><strong>{category.label}</strong><em>{shareLabels[category.share_level]}</em><b>›</b></span>)}
-              </span>
+          <details className="family-panel settings-panel settings-card settings-card-sharing privacy-settings-panel">
+            <summary className="settings-card-summary">
+              <span className="settings-section-icon settings-section-icon-sharing" aria-hidden="true">♟</span>
+              <span className="settings-section-copy"><h2 id="privacy-settings-title">共有の設定</h2><p>家族や関係者との共有範囲を設定できます。</p></span>
+              <b className="settings-card-chevron" aria-hidden="true">⌄</b>
             </summary>
             <div className="settings-expanded">
               <p className="settings-intro">話題ごとに、家族への共有範囲を設定できます。</p>
@@ -374,7 +361,14 @@ export function SettingsScreen() {
           </div>
         </form>
       )}
-      <AccountSettings />
+      <details className="family-panel settings-panel settings-card settings-card-history">
+        <summary className="settings-card-summary">
+          <span className="settings-section-icon settings-section-icon-history" aria-hidden="true">▤</span>
+          <span className="settings-section-copy"><h2>データ・履歴の管理</h2><p>これまでの会話データの確認や管理ができます。</p></span>
+          <b className="settings-card-chevron" aria-hidden="true">⌄</b>
+        </summary>
+        <div className="settings-expanded settings-account-expanded"><AccountSettings /></div>
+      </details>
     </FamilyScreenShell>
   );
 }

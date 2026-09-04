@@ -250,3 +250,60 @@
 .poc-contact-preference{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:var(--green-soft);color:var(--green-dark);font-weight:800}.poc-contact-preference.is-paused_by_user{background:#fff0ec;color:#95513f}
 .poc-call-list{margin-top:22px}.poc-call-list h2{font-size:19px}.poc-call-list article{padding:13px 0;border-top:1px solid var(--line)}.poc-call-list article>div{display:flex;justify-content:space-between;gap:8px}.poc-call-list article span{color:var(--muted);font-size:13px}.poc-call-list ul{margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px;list-style:none}.poc-call-list li{padding:4px 8px;border-radius:999px;background:#f2f5f8;color:#46566a;font-size:12px}
 @media(min-width:601px){.poc-metric-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.poc-validation-panel{padding:28px}}
+
+/* Settings cards — calm, glanceable hierarchy matching the mobile reference. */
+.demo-settings-stack{display:flex;flex-direction:column;gap:12px}
+.family-page-heading:has(+ .settings-form){display:none}
+.settings-card{overflow:hidden;border-color:#e8ecef;border-radius:20px;box-shadow:0 8px 24px rgba(18,43,75,.07)}
+.settings-card>.settings-card-summary{min-height:108px;padding:18px 20px;display:grid;grid-template-columns:64px minmax(0,1fr) 24px;align-items:center;gap:16px;list-style:none;background:#fff}
+.settings-section-icon{width:56px;height:56px;display:grid;place-items:center;border-radius:50%;font-style:normal;font-weight:850;line-height:1}
+.settings-section-icon-phone{background:#e7f7ef;color:#079660;font-size:28px}
+.settings-section-icon-talk{background:#eaf2ff;color:#4f78be;font-size:21px;letter-spacing:1px}
+.settings-section-icon-sharing{background:#fff0e4;color:#d47624;font-size:28px}
+.settings-section-icon-history{background:#f0eafb;color:#675897;font-size:27px}
+.settings-section-copy{min-width:0}
+.settings-section-copy h2{margin:0;color:var(--navy);font-size:22px;line-height:1.35;letter-spacing:-.02em}
+.settings-section-copy p{margin:3px 0 0;color:#61718a;font-size:14px;line-height:1.55}
+.settings-card-chevron{color:#728198;font-size:25px;font-weight:500;line-height:1;transition:transform .2s}
+.settings-card[open]>.settings-card-summary .settings-card-chevron{transform:rotate(180deg)}
+.settings-card>.settings-expanded{padding:0 20px 10px;border-top:0}
+.settings-card>.settings-expanded>p{margin:0 0 10px;color:#536279;font-size:14px;line-height:1.7}
+.current-call-setting{min-height:92px;margin:0 0 8px;padding:14px 16px;display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:14px;border-radius:16px;background:linear-gradient(135deg,#eefaf4,#edf8f2)}
+.current-setting-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#079660;font-size:22px}
+.current-call-setting>span:nth-child(2){display:flex;min-width:0;flex-direction:column}
+.current-call-setting strong{color:#087d56;font-size:16px}
+.current-call-setting small{margin-top:2px;color:#3f526b;font-size:14px;line-height:1.45}
+.settings-edit-hint{min-height:44px;padding:8px 13px;display:flex;align-items:center;border:2px solid #149568;border-radius:12px;background:#fff;color:#078158;font-size:14px;font-weight:850;white-space:nowrap}
+.settings-card .settings-row{min-height:70px;padding:0 4px}
+.settings-card .settings-row label,.settings-readonly-row>span{color:#203856;font-size:16px;font-weight:750}
+.settings-card .settings-row select{min-width:180px;border:0;background-color:transparent;color:#1a3051;font-weight:700;text-align:right}
+.settings-readonly-row{display:grid;grid-template-columns:minmax(0,1fr) auto 18px}
+.settings-readonly-row>strong{color:#1a3051;font-size:16px}.settings-readonly-row>b{color:#7d8999;font-size:24px;font-weight:400}
+.settings-account-expanded .account-settings-panel{margin:0;border:0;box-shadow:none}
+.family-subpage-app:has(.settings-card) .family-bottom-nav a.is-active{margin:8px 0;padding:8px;border-radius:17px;background:#edf8f0;color:#078b59}
+
+@media(max-width:600px){
+  .family-subpage-main:has(.settings-card){width:100%;gap:12px;padding:10px 0 2px}
+  .settings-form,.demo-settings-stack{gap:12px}
+  .settings-card{border-radius:18px}
+  .settings-card>.settings-card-summary{min-height:104px;padding:15px 18px;grid-template-columns:58px minmax(0,1fr) 20px;gap:13px}
+  .settings-section-icon{width:54px;height:54px}
+  .settings-section-copy h2{font-size:20px}
+  .settings-section-copy p{font-size:13px;line-height:1.45}
+  .settings-card>.settings-expanded{padding:0 20px 9px}
+  .current-call-setting{min-height:88px;padding:13px 14px;grid-template-columns:44px minmax(0,1fr) auto;gap:10px}
+  .current-setting-icon{width:40px;height:40px}
+  .current-call-setting strong{font-size:15px}.current-call-setting small{font-size:12px}
+  .settings-edit-hint{min-height:40px;padding:7px 10px;font-size:12px}
+  .settings-card .settings-row{min-height:66px}
+  .settings-card .settings-row label,.settings-readonly-row>span,.settings-readonly-row>strong{font-size:14px}
+  .settings-card .settings-row select{min-width:132px;font-size:14px}
+}
+
+@media(max-width:390px){
+  .settings-card>.settings-card-summary{padding:14px;grid-template-columns:50px minmax(0,1fr) 18px;gap:10px}
+  .settings-section-icon{width:48px;height:48px}
+  .settings-section-copy h2{font-size:18px}.settings-section-copy p{font-size:11px}
+  .current-call-setting{grid-template-columns:40px minmax(0,1fr)}
+  .settings-edit-hint{grid-column:1/-1;justify-content:center}
+}

@@ -104,6 +104,8 @@ export function SettingsScreen() {
   const [settings, setSettings] = useState<FamilySettingsPayload | null>(null);
   const [loadState, setLoadState] = useState<LoadState>("loading");
   const [saveState, setSaveState] = useState<SaveState>("idle");
+  const [phoneEditing, setPhoneEditing] = useState(false);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [retryNonce, setRetryNonce] = useState(0);
   const activeAuthUserId = useRef<string | null>(null);
   const requestSequence = useRef(0);
@@ -196,6 +198,7 @@ export function SettingsScreen() {
   ) {
     setSettings((current) => current ? { ...current, call: { ...current.call, [key]: value } } : current);
     setSaveState("idle");
+    setHasUnsavedChanges(true);
   }
 
   function updateAi<K extends keyof FamilySettingsPayload["ai"]>(
@@ -204,6 +207,7 @@ export function SettingsScreen() {
   ) {
     setSettings((current) => current ? { ...current, ai: { ...current.ai, [key]: value } } : current);
     setSaveState("idle");
+    setHasUnsavedChanges(true);
   }
 
   function updatePrivacy(id: PrivacyCategoryId, shareLevel: PrivacyShareLevel) {
@@ -214,6 +218,7 @@ export function SettingsScreen() {
       )),
     } : current);
     setSaveState("idle");
+    setHasUnsavedChanges(true);
   }
 
   async function saveSettings(event: FormEvent<HTMLFormElement>) {
@@ -273,6 +278,8 @@ export function SettingsScreen() {
       if (activeAuthUserId.current !== expectedAuthUserId) return;
       setSettings(payload);
       setSaveState("saved");
+      setHasUnsavedChanges(false);
+      setPhoneEditing(false);
     } catch {
       if (activeAuthUserId.current === expectedAuthUserId) setSaveState("failed");
     }
@@ -281,6 +288,7 @@ export function SettingsScreen() {
   const retry = () => {
     setSettings(null);
     setSaveState("idle");
+    setHasUnsavedChanges(false);
     setLoadState("loading");
     setRetryNonce((value) => value + 1);
   };
@@ -308,11 +316,28 @@ export function SettingsScreen() {
               <div className="current-call-setting">
                 <span className="current-setting-icon" aria-hidden="true">▣</span>
                 <span><strong>現在の設定</strong><small>{settings.call.frequency}・午前{settings.call.time_window}・1回{settings.call.duration_minutes}分</small></span>
-                <span className="settings-edit-hint" aria-hidden="true">✎ 編集する</span>
+                <button
+                  className="settings-edit-hint"
+                  type="button"
+                  aria-expanded={phoneEditing}
+                  onClick={() => setPhoneEditing((current) => !current)}
+                >
+                  {phoneEditing ? "編集を閉じる" : "✎ 編集する"}
+                </button>
               </div>
-              <div className="settings-row"><label htmlFor="frequency">電話の頻度</label><select disabled={busy} id="frequency" name="frequency" value={settings.call.frequency} onChange={(event) => updateCall("frequency", event.target.value)}><option>毎日</option><option>週5回</option><option>週3回</option><option>週1回</option></select></div>
-              <div className="settings-row"><label htmlFor="time-window">電話の時間帯</label><select disabled={busy} id="time-window" name="time-window" value={settings.call.time_window} onChange={(event) => updateCall("time_window", event.target.value)}><option>9:00〜11:00</option><option>13:00〜15:00</option><option>17:00〜19:00</option></select></div>
-              <div className="settings-row"><label htmlFor="duration">1回の会話目安</label><select disabled={busy} id="duration" name="duration" value={String(settings.call.duration_minutes)} onChange={(event) => updateCall("duration_minutes", Number(event.target.value))}><option value="3">3分</option><option value="5">5分</option><option value="10">10分</option></select></div>
+              {phoneEditing ? (
+                <>
+                  <div className="settings-row"><label htmlFor="frequency">電話の頻度</label><select disabled={busy} id="frequency" name="frequency" value={settings.call.frequency} onChange={(event) => updateCall("frequency", event.target.value)}><option>毎日</option><option>週5回</option><option>週3回</option><option>週1回</option></select></div>
+                  <div className="settings-row"><label htmlFor="time-window">電話の時間帯</label><select disabled={busy} id="time-window" name="time-window" value={settings.call.time_window} onChange={(event) => updateCall("time_window", event.target.value)}><option>9:00〜11:00</option><option>13:00〜15:00</option><option>17:00〜19:00</option></select></div>
+                  <div className="settings-row"><label htmlFor="duration">1回の会話目安</label><select disabled={busy} id="duration" name="duration" value={String(settings.call.duration_minutes)} onChange={(event) => updateCall("duration_minutes", Number(event.target.value))}><option value="3">3分</option><option value="5">5分</option><option value="10">10分</option></select></div>
+                </>
+              ) : (
+                <div className="settings-readonly-list" aria-label="電話の現在の設定">
+                  <div className="settings-readonly-row"><span><i aria-hidden="true">▥</i>電話の頻度</span><strong>{settings.call.frequency}</strong><b aria-hidden="true">›</b></div>
+                  <div className="settings-readonly-row"><span><i aria-hidden="true">◷</i>電話の時間帯</span><strong>午前{settings.call.time_window}</strong><b aria-hidden="true">›</b></div>
+                  <div className="settings-readonly-row"><span><i aria-hidden="true">◯</i>1回の会話目安</span><strong>{settings.call.duration_minutes}分</strong><b aria-hidden="true">›</b></div>
+                </div>
+              )}
             </div>
           </details>
 
@@ -352,13 +377,13 @@ export function SettingsScreen() {
             </div>
           </details>
 
-          <div className="save-settings-bar">
+          {(hasUnsavedChanges || saveState !== "idle") ? <div className="save-settings-bar">
             <p className={`settings-save-message settings-save-${saveState}`} role="status" aria-live="polite">
               {saveState === "saved" ? "設定を保存しました" : null}
               {saveState === "failed" ? "設定を保存できませんでした。通信状態を確認して、もう一度お試しください。" : null}
             </p>
             <button type="submit" disabled={busy}>{busy ? "保存しています…" : "変更を保存"}</button>
-          </div>
+          </div> : null}
         </form>
       )}
       <details className="family-panel settings-panel settings-card settings-card-history">

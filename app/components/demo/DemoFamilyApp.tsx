@@ -61,8 +61,7 @@ function DemoLanding({ onSelect }: { onSelect: (person: DemoPerson) => void }) {
       <DemoHeader />
       <main className="demo-landing-main">
         <section className="demo-intro">
-          <span className="demo-eyebrow">MIMORIA EXPERIENCE</span>
-          <h1>家族を、そっと近くに感じる見守り</h1>
+          <h1>家族を、そっと近くに<br />感じる見守り</h1>
           <p>MIMORIAとの自然な会話から届く、ご家族のいつもの様子と小さな変化をご覧ください。</p>
         </section>
 
@@ -98,10 +97,6 @@ function DemoLanding({ onSelect }: { onSelect: (person: DemoPerson) => void }) {
           </div>
         </section>
 
-        <aside className="demo-privacy-note">
-          <span aria-hidden="true">⌾</span>
-          <div><strong>安心してお試しください</strong><p>この体験で表示・入力される情報は、デモ終了後にデータベースへ保存されません。</p></div>
-        </aside>
       </main>
     </div>
   );
